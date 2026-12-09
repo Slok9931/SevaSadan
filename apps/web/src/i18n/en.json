@@ -1,0 +1,53 @@
+{
+  "nav": {
+    "home": "Home",
+    "book": "Book a stay",
+    "donate": "Donate",
+    "staffLogin": "Staff sign in"
+  },
+  "language": { "label": "Language", "en": "English", "hi": "हिन्दी" },
+  "skipToContent": "Skip to content",
+  "home": {
+    "lead": "A place to rest for those who come to worship. Your stay is free of charge. Book your visit ahead and arrive with your pass.",
+    "how": {
+      "title": "How a stay works",
+      "step1": {
+        "title": "Choose your dates",
+        "body": "Tell us how many people are coming and when."
+      },
+      "step2": {
+        "title": "Verify your phone",
+        "body": "We send a one-time code to your mobile number."
+      },
+      "step3": {
+        "title": "Arrive with your pass",
+        "body": "Show the QR pass at the reception to receive your room."
+      }
+    },
+    "free": {
+      "title": "Your stay is free",
+      "body": "There is no room rent. If you wish to give, donations are welcome and you will receive a receipt."
+    }
+  },
+  "cta": { "book": "Book a stay", "donate": "Donate" },
+  "comingSoon": {
+    "title": "This page is on its way",
+    "body": "We are building this part of the site. Please check back soon.",
+    "back": "Back to home"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you are looking for does not exist.",
+    "back": "Back to home"
+  },
+  "footer": {
+    "helpline": "Helpline",
+    "email": "Email",
+    "rights": "All rights reserved."
+  },
+  "status": {
+    "connecting": "Connecting to the server…",
+    "online": "Server connected",
+    "offline": "Server unavailable. Trying again…"
+  }
+}
