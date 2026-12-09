@@ -1,0 +1,36 @@
+# Requirements
+
+Decisions confirmed for this project.
+
+| #   | Topic              | Decision                                                                                                  |
+| --- | ------------------ | --------------------------------------------------------------------------------------------------------- |
+| 1   | Organisation       | One trust and one website. The number of premises can vary.                                               |
+| 2   | Premises           | Created and edited from the website by an admin, not fixed in code.                                       |
+| 3   | Booking mode       | Every date is instant confirmation. No approval step and no lottery.                                      |
+| 4   | Rules              | No strict rules. Sensible limits only where needed to prevent misuse.                                     |
+| 5   | Reservations       | No reserved or quota-based allocation.                                                                    |
+| 6   | Identity           | Pre-booking needs a phone number and, if possible, Aadhaar verification. Reception does not need Aadhaar. |
+| 7   | Donations          | Online donations through Razorpay, with receipts.                                                         |
+| 8   | Languages          | English and Hindi only.                                                                                   |
+| 9   | WhatsApp           | No business number yet. A config entry holds it for later.                                                |
+| 10  | Domain             | None for now. The site runs on free host addresses.                                                       |
+| 11  | Other pre-bookings | None. Stay only.                                                                                          |
+| 12  | Volume             | About 2,000 people in total. Data older than 2 years is deleted to keep the free database small.          |
+| 13  | Staff access       | Google sign-in. Emails are listed per role as arrays in the config file.                                  |
+| 14  | Legal records      | Not required.                                                                                             |
+| 15  | Other              | Decided by the development team.                                                                          |
+
+## Brand
+
+- Name: **सेवासदन** (SevaSadan). Subtitle: **बिहारी जी मित्र मंडल** (Bihari Ji Mitra Mandal).
+- Theme: maroon and white. Every colour lives in one file as a variable.
+- Logo: supplied artwork, used in the header, home page and app icons.
+
+## Notes on identity verification
+
+- A phone number is verified with a one-time code. Sending SMS or WhatsApp codes is not free, so
+  the provider is chosen in the phone verification step. Email codes are a free fallback.
+- Aadhaar numbers can be checked for **format** (12 digits with a valid checksum) at no cost.
+  Confirming that a number really belongs to the person needs a government-approved verification
+  service and is not included in the free build. When Aadhaar is collected, only the last four
+  digits and a one-way hash are stored.
