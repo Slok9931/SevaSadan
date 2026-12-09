@@ -1,0 +1,19 @@
+[build]
+  command = "npm run build -w @sevasadan/shared && npm run build -w @sevasadan/web"
+  publish = "apps/web/dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Forward API calls through the web host so the browser sees a single origin.
+# Replace the address below with your Render service URL.
+[[redirects]]
+  from = "/api/*"
+  to = "https://REPLACE-WITH-YOUR-API.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

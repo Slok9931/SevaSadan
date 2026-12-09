@@ -1,0 +1,28 @@
+name: backup
+
+# Weekly encrypted database dump, kept as a workflow artifact for 30 days.
+# Needs the repository secrets MONGODB_URI and BACKUP_PASSPHRASE.
+on:
+  schedule:
+    - cron: '30 20 * * 0'
+  workflow_dispatch:
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Dump and encrypt
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          # The official MongoDB image already contains mongodump.
+          docker run --rm -e MONGODB_URI -v "$PWD:/backup" mongo:8 \
+            sh -c 'mongodump --uri "$MONGODB_URI" --gzip --archive=/backup/backup.gz'
+          gpg --batch --symmetric --cipher-algo AES256 --passphrase "$BACKUP_PASSPHRASE" backup.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: db-backup
+          path: backup.gz.gpg
+          retention-days: 30
