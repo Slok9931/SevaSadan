@@ -1,0 +1,54 @@
+/*
+  SevaSadan design tokens: the only file in the web app that may contain colour values.
+  Change the look of the whole site here. Everything else refers to these variables
+  (through Tailwind classes such as bg-primary), and `npm run check:theme` enforces it.
+
+  Colours are space-separated RGB triplets so Tailwind can apply opacity, e.g. bg-primary/10.
+*/
+:root {
+  /* Palette: maroon and white */
+  --color-maroon-950: 61 0 0;
+  --color-maroon-900: 92 0 0;
+  --color-maroon-800: 128 0 0;
+  --color-maroon-700: 153 17 17;
+  --color-maroon-100: 244 226 226;
+  --color-maroon-50: 251 243 243;
+  --color-white: 255 255 255;
+  --color-ink: 43 24 24;
+  --color-ink-muted: 107 85 85;
+  --color-line: 232 214 214;
+  --color-green-700: 21 128 61;
+
+  /* Roles used by components */
+  --color-background: var(--color-white);
+  --color-foreground: var(--color-ink);
+  --color-muted-foreground: var(--color-ink-muted);
+  --color-primary: var(--color-maroon-800);
+  --color-primary-hover: var(--color-maroon-900);
+  --color-primary-foreground: var(--color-white);
+  --color-surface: var(--color-maroon-50);
+  --color-border: var(--color-line);
+  --color-ring: var(--color-maroon-700);
+  --color-band: var(--color-maroon-800);
+  --color-band-foreground: var(--color-white);
+  --color-footer: var(--color-maroon-950);
+  --color-footer-foreground: var(--color-maroon-100);
+  --color-success: var(--color-green-700);
+  --theme-color: rgb(var(--color-primary)); /* read by the browser UI colour (see lib/theme.ts) */
+
+  /* Typography */
+  --font-display: 'Noto Serif Devanagari', Georgia, serif;
+  --font-body: 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Shape and depth */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1rem;
+  --shadow-soft:
+    0 1px 2px rgb(var(--color-maroon-950) / 0.08), 0 10px 28px rgb(var(--color-maroon-950) / 0.1);
+
+  /* Layout and motion */
+  --container-max: 72rem;
+  --header-height: 4.5rem;
+  --duration-fast: 150ms;
+}
