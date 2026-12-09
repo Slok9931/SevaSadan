@@ -12,7 +12,9 @@ const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: z.coerce.number().int().positive().default(8080),
-    LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+    LOG_LEVEL: z
+      .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+      .default('info'),
     MONGODB_URI: z.string().min(1, 'is required'),
     CORS_ORIGINS: z
       .string()
@@ -33,7 +35,11 @@ const envSchema = z
     RENDER_EXTERNAL_URL: optionalUrl,
   })
   .superRefine((env, ctx) => {
-    if (env.NODE_ENV === 'production' && env.ENABLE_DOCS && (!env.DOCS_USER || !env.DOCS_PASSWORD)) {
+    if (
+      env.NODE_ENV === 'production' &&
+      env.ENABLE_DOCS &&
+      (!env.DOCS_USER || !env.DOCS_PASSWORD)
+    ) {
       ctx.addIssue({
         code: 'custom',
         path: ['DOCS_PASSWORD'],
@@ -48,7 +54,9 @@ export type Env = z.infer<typeof envSchema>;
 export function parseEnv(source: NodeJS.ProcessEnv): Env {
   const result = envSchema.safeParse(source);
   if (!result.success) {
-    const lines = result.error.issues.map((issue) => `  - ${issue.path.join('.')}: ${issue.message}`);
+    const lines = result.error.issues.map(
+      (issue) => `  - ${issue.path.join('.')}: ${issue.message}`,
+    );
     throw new Error(`Invalid environment configuration:\n${lines.join('\n')}`);
   }
   return result.data;

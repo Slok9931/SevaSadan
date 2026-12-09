@@ -1,4 +1,8 @@
-import { OpenAPIRegistry, OpenApiGeneratorV3, extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi';
+import {
+  OpenAPIRegistry,
+  OpenApiGeneratorV3,
+  extendZodWithOpenApi,
+} from '@asteasolutions/zod-to-openapi';
 import { z } from 'zod';
 import { BRAND, healthResponseSchema, publicConfigResponseSchema } from '@sevasadan/shared';
 
@@ -14,7 +18,10 @@ registry.registerPath({
   tags: ['System'],
   summary: 'Liveness check used by the keep-alive pinger',
   responses: {
-    200: { description: 'The API is running', content: { 'application/json': { schema: healthResponseSchema } } },
+    200: {
+      description: 'The API is running',
+      content: { 'application/json': { schema: healthResponseSchema } },
+    },
   },
 });
 
@@ -24,8 +31,14 @@ registry.registerPath({
   tags: ['System'],
   summary: 'Readiness check including the database',
   responses: {
-    200: { description: 'Database connected', content: { 'application/json': { schema: readyResponse } } },
-    503: { description: 'Database not connected', content: { 'application/json': { schema: readyResponse } } },
+    200: {
+      description: 'Database connected',
+      content: { 'application/json': { schema: readyResponse } },
+    },
+    503: {
+      description: 'Database not connected',
+      content: { 'application/json': { schema: readyResponse } },
+    },
   },
 });
 
@@ -35,7 +48,10 @@ registry.registerPath({
   tags: ['Public'],
   summary: 'Non-secret settings for the website',
   responses: {
-    200: { description: 'Public settings', content: { 'application/json': { schema: publicConfigResponseSchema } } },
+    200: {
+      description: 'Public settings',
+      content: { 'application/json': { schema: publicConfigResponseSchema } },
+    },
   },
 });
 

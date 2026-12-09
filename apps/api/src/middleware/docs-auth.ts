@@ -20,6 +20,9 @@ export function docsAuth(env: Pick<Env, 'DOCS_USER' | 'DOCS_PASSWORD'>): Request
       const [givenUser = '', ...rest] = Buffer.from(encoded, 'base64').toString('utf8').split(':');
       if (safeEqual(givenUser, user) && safeEqual(rest.join(':'), password)) return next();
     }
-    res.set('WWW-Authenticate', 'Basic realm="SevaSadan API docs"').status(401).send('Authentication required');
+    res
+      .set('WWW-Authenticate', 'Basic realm="SevaSadan API docs"')
+      .status(401)
+      .send('Authentication required');
   };
 }

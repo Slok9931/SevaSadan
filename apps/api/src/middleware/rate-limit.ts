@@ -6,5 +6,7 @@ export const globalRateLimiter = rateLimit({
   limit: 120,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
-  message: { error: { code: 'TOO_MANY_REQUESTS', message: 'Too many requests. Please try again shortly' } },
+  message: {
+    error: { code: 'TOO_MANY_REQUESTS', message: 'Too many requests. Please try again shortly' },
+  },
 });

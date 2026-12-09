@@ -11,7 +11,9 @@ export const appConfigSchema = z.object({
   }),
   contact: z.object({
     /** International format, for example "+919876543210". Leave empty until the number is ready. */
-    whatsappBusinessNumber: z.string().regex(/^(\+\d{10,15})?$/, 'Use international format, e.g. +919876543210'),
+    whatsappBusinessNumber: z
+      .string()
+      .regex(/^(\+\d{10,15})?$/, 'Use international format, e.g. +919876543210'),
     helplineNumber: z.string().max(30),
     supportEmail: z.union([emailSchema, z.literal('')]),
   }),

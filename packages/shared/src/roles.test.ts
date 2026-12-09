@@ -3,7 +3,8 @@ import { PERMISSIONS, ROLES, hasPermission, isStaffRole } from './roles';
 
 describe('role permissions', () => {
   it('gives the super admin every permission', () => {
-    for (const permission of PERMISSIONS) expect(hasPermission('SUPER_ADMIN', permission)).toBe(true);
+    for (const permission of PERMISSIONS)
+      expect(hasPermission('SUPER_ADMIN', permission)).toBe(true);
   });
 
   it('lets a pilgrim book and donate but not run the desk', () => {

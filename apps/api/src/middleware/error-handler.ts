@@ -20,7 +20,10 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
       error: {
         code: 'VALIDATION_ERROR',
         message: 'Some of the details are not valid',
-        details: err.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message })),
+        details: err.issues.map((issue) => ({
+          path: issue.path.join('.'),
+          message: issue.message,
+        })),
         requestId,
       },
     };

@@ -16,14 +16,23 @@ describe('parseEnv', () => {
   });
 
   it('reports every problem at once', () => {
-    expect(() => parseEnv({ PORT: 'abc' })).toThrow(/MONGODB_URI[\s\S]*PORT|PORT[\s\S]*MONGODB_URI/);
+    expect(() => parseEnv({ PORT: 'abc' })).toThrow(
+      /MONGODB_URI[\s\S]*PORT|PORT[\s\S]*MONGODB_URI/,
+    );
   });
 
   it('requires docs credentials in production', () => {
-    expect(() => parseEnv({ ...base, NODE_ENV: 'production', ENABLE_DOCS: 'true' })).toThrow(/DOCS_USER/);
+    expect(() => parseEnv({ ...base, NODE_ENV: 'production', ENABLE_DOCS: 'true' })).toThrow(
+      /DOCS_USER/,
+    );
     expect(
-      parseEnv({ ...base, NODE_ENV: 'production', ENABLE_DOCS: 'true', DOCS_USER: 'a', DOCS_PASSWORD: 'b' })
-        .ENABLE_DOCS,
+      parseEnv({
+        ...base,
+        NODE_ENV: 'production',
+        ENABLE_DOCS: 'true',
+        DOCS_USER: 'a',
+        DOCS_PASSWORD: 'b',
+      }).ENABLE_DOCS,
     ).toBe(true);
   });
 });

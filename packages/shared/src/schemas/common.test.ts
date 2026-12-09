@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { aadhaarNumberSchema, emailSchema, indianPhoneSchema, paginationQuerySchema } from './common';
+import {
+  aadhaarNumberSchema,
+  emailSchema,
+  indianPhoneSchema,
+  paginationQuerySchema,
+} from './common';
 import { verhoeffCheckDigit } from '../utils/verhoeff';
 
 describe('indianPhoneSchema', () => {
@@ -21,9 +26,9 @@ describe('aadhaarNumberSchema', () => {
 
   it('accepts a number with a valid checksum, with or without spaces', () => {
     expect(aadhaarNumberSchema.parse(valid)).toBe(valid);
-    expect(aadhaarNumberSchema.parse(`${valid.slice(0, 4)} ${valid.slice(4, 8)} ${valid.slice(8)}`)).toBe(
-      valid,
-    );
+    expect(
+      aadhaarNumberSchema.parse(`${valid.slice(0, 4)} ${valid.slice(4, 8)} ${valid.slice(8)}`),
+    ).toBe(valid);
   });
 
   it('rejects a bad checksum, a short number and a leading 0 or 1', () => {

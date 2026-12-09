@@ -6,11 +6,14 @@ import { createApp } from '../src/app';
 const app = createApp();
 
 describe('health', () => {
-  it.each(['/health', '/api/v1/health'])('GET %s responds ok without touching the database', async (path) => {
-    const response = await request(app).get(path);
-    expect(response.status).toBe(200);
-    expect(healthResponseSchema.parse(response.body).ok).toBe(true);
-  });
+  it.each(['/health', '/api/v1/health'])(
+    'GET %s responds ok without touching the database',
+    async (path) => {
+      const response = await request(app).get(path);
+      expect(response.status).toBe(200);
+      expect(healthResponseSchema.parse(response.body).ok).toBe(true);
+    },
+  );
 
   it('reports the database as down when it is not connected', async () => {
     const response = await request(app).get('/ready');
