@@ -74,8 +74,8 @@ Open http://localhost:5173. API docs: http://localhost:8080/docs.
 
 ## How it was checked
 
-- 38 automated tests pass (shared 23, API 15 in total with config and endpoint tests, plus 3 web
-  translation tests); type check, lint, formatting and the theme check are clean; both apps build.
+- 41 automated tests pass (shared 23, API 15, web 3); type check, lint, formatting and the theme
+  check are clean, and both apps build from a clean install, the same sequence CI runs.
 - The API was started and its health, docs and public-config endpoints were called.
 - The website was built, but it was not opened in a browser here, so check the look on your machine.
 
