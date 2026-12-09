@@ -1,5 +1,6 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
+import { healthResponseSchema, publicConfigResponseSchema } from '@sevasadan/shared';
 import { createApp } from '../src/app';
 
 const app = createApp();
@@ -8,7 +9,7 @@ describe('health', () => {
   it.each(['/health', '/api/v1/health'])('GET %s responds ok without touching the database', async (path) => {
     const response = await request(app).get(path);
     expect(response.status).toBe(200);
-    expect(response.body.ok).toBe(true);
+    expect(healthResponseSchema.parse(response.body).ok).toBe(true);
   });
 
   it('reports the database as down when it is not connected', async () => {
@@ -22,6 +23,7 @@ describe('public config', () => {
   it('returns the brand in English and Hindi', async () => {
     const response = await request(app).get('/api/v1/config/public');
     expect(response.status).toBe(200);
+    expect(publicConfigResponseSchema.safeParse(response.body).success).toBe(true);
     expect(response.body.data.brand.name).toEqual({ en: 'SevaSadan', hi: 'सेवासदन' });
     expect(response.body.data.brand.subtitle.hi).toBe('बिहारी जी मित्र मंडल');
   });
