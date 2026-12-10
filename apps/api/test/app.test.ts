@@ -1,9 +1,9 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { healthResponseSchema, publicConfigResponseSchema } from '@sevasadan/shared';
-import { createApp } from '../src/app';
+import { buildTestApp } from './helpers';
 
-const app = createApp();
+const { app } = buildTestApp();
 
 describe('health', () => {
   it.each(['/health', '/api/v1/health'])(

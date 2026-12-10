@@ -6,6 +6,13 @@ import { pinoHttp } from 'pino-http';
 import * as Sentry from '@sentry/node';
 import swaggerUi from 'swagger-ui-express';
 import { getEnv } from './config/env';
+import type { Container } from './container';
+import { createAuthMiddleware } from './middleware/authenticate';
+import { createAuthRouter } from './modules/auth/auth.routes';
+import {
+  createAdminPremisesRouter,
+  createPublicPremisesRouter,
+} from './modules/premises/premises.routes';
 import { logger } from './lib/logger';
 import { buildOpenApiDocument } from './docs/registry';
 import { docsAuth } from './middleware/docs-auth';
@@ -14,8 +21,9 @@ import { globalRateLimiter } from './middleware/rate-limit';
 import { healthRouter } from './modules/health/health.routes';
 import { publicConfigRouter } from './modules/public-config/public-config.routes';
 
-export function createApp(): Express {
+export function createApp(container: Container): Express {
   const env = getEnv();
+  const authMiddleware = createAuthMiddleware(container.tokens);
   const app = express();
 
   app.disable('x-powered-by');
@@ -54,6 +62,14 @@ export function createApp(): Express {
   app.use(globalRateLimiter);
 
   app.use('/api/v1', publicConfigRouter);
+  app.use(
+    '/api/v1/auth',
+    createAuthRouter(container.auth, authMiddleware, {
+      secureCookies: env.NODE_ENV === 'production',
+    }),
+  );
+  app.use('/api/v1', createPublicPremisesRouter(container.premises));
+  app.use('/api/v1/admin', createAdminPremisesRouter(container.premises, authMiddleware));
 
   app.use(notFoundHandler);
   Sentry.setupExpressErrorHandler(app);

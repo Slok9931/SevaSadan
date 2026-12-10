@@ -1,5 +1,6 @@
 import './instrument';
 import { createApp } from './app';
+import { buildContainer } from './container';
 import { getEnv } from './config/env';
 import { connectDb, disconnectDb } from './lib/db';
 import { logger } from './lib/logger';
@@ -7,7 +8,7 @@ import { startSelfPing } from './lib/self-ping';
 
 async function main(): Promise<void> {
   const env = getEnv();
-  const app = createApp();
+  const app = createApp(buildContainer(env));
 
   // Listen first so the hosting platform sees the port open while the database connects.
   const server = app.listen(env.PORT, () => {

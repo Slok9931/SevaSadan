@@ -13,7 +13,6 @@ export const PERMISSIONS = [
   'booking:create',
   'booking:read_own',
   'booking:cancel_own',
-  'room:read',
   'booking:read_all',
   'booking:manage',
   'walkin:create',
@@ -40,6 +39,7 @@ const PILGRIM_PERMISSIONS: readonly Permission[] = [
 
 const RECEPTIONIST_PERMISSIONS: readonly Permission[] = [
   ...PILGRIM_PERMISSIONS,
+  'room:read',
   'booking:read_all',
   'booking:manage',
   'walkin:create',

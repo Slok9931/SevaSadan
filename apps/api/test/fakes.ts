@@ -144,3 +144,82 @@ export class FakeGoogleVerifier implements GoogleVerifier {
     return identity;
   }
 }
+
+// ---------- premises ----------
+import type { Premises, PremisesInput, Room, RoomValues } from '@sevasadan/shared';
+import { errors } from '../src/lib/errors';
+import type { PremisesRepository, RoomRepository } from '../src/modules/premises/premises.ports';
+
+const objectId = () => randomUUID().replace(/-/g, '').slice(0, 24);
+
+export class FakePremisesRepository implements PremisesRepository {
+  readonly items = new Map<string, Premises>();
+
+  async list(options: { activeOnly: boolean }) {
+    return [...this.items.values()].filter((item) => !options.activeOnly || item.isActive);
+  }
+
+  async findById(id: string) {
+    return this.items.get(id) ?? null;
+  }
+
+  async create(input: PremisesInput) {
+    const stamp = new Date().toISOString();
+    const record: Premises = { id: objectId(), ...input, createdAt: stamp, updatedAt: stamp };
+    this.items.set(record.id, record);
+    return record;
+  }
+
+  async update(id: string, input: PremisesInput) {
+    const existing = this.items.get(id);
+    if (!existing) return null;
+    const record: Premises = { ...existing, ...input, updatedAt: new Date().toISOString() };
+    this.items.set(id, record);
+    return record;
+  }
+}
+
+export class FakeRoomRepository implements RoomRepository {
+  readonly items = new Map<string, Room>();
+
+  async listByPremises(premisesId: string) {
+    return [...this.items.values()].filter((room) => room.premisesId === premisesId);
+  }
+
+  private numberTaken(premisesId: string, number: string, exceptId?: string) {
+    return [...this.items.values()].some(
+      (room) => room.premisesId === premisesId && room.number === number && room.id !== exceptId,
+    );
+  }
+
+  async create(premisesId: string, input: RoomValues) {
+    if (this.numberTaken(premisesId, input.number))
+      throw errors.conflict('Room number already exists');
+    const stamp = new Date().toISOString();
+    const record: Room = {
+      id: objectId(),
+      premisesId,
+      ...input,
+      createdAt: stamp,
+      updatedAt: stamp,
+    };
+    this.items.set(record.id, record);
+    return record;
+  }
+
+  async update(premisesId: string, roomId: string, input: RoomValues) {
+    const existing = this.items.get(roomId);
+    if (!existing || existing.premisesId !== premisesId) return null;
+    if (this.numberTaken(premisesId, input.number, roomId))
+      throw errors.conflict('Room number already exists');
+    const record: Room = { ...existing, ...input, updatedAt: new Date().toISOString() };
+    this.items.set(roomId, record);
+    return record;
+  }
+
+  async delete(premisesId: string, roomId: string) {
+    const existing = this.items.get(roomId);
+    if (!existing || existing.premisesId !== premisesId) return false;
+    return this.items.delete(roomId);
+  }
+}

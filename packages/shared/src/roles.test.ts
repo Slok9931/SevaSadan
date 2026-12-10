@@ -17,6 +17,8 @@ describe('role permissions', () => {
   it('lets reception run the desk but not see donations or reports', () => {
     expect(hasPermission('RECEPTIONIST', 'stay:check_in')).toBe(true);
     expect(hasPermission('RECEPTIONIST', 'walkin:create')).toBe(true);
+    expect(hasPermission('RECEPTIONIST', 'room:read')).toBe(true);
+    expect(hasPermission('RECEPTIONIST', 'room:manage')).toBe(false);
     expect(hasPermission('RECEPTIONIST', 'donation:read_all')).toBe(false);
     expect(hasPermission('RECEPTIONIST', 'report:view')).toBe(false);
   });
@@ -26,6 +28,10 @@ describe('role permissions', () => {
     expect(hasPermission('TRUST_ADMIN', 'donation:export')).toBe(true);
     expect(hasPermission('TRUST_ADMIN', 'report:view')).toBe(true);
     expect(hasPermission('TRUST_ADMIN', 'settings:manage')).toBe(false);
+  });
+
+  it('lists every permission exactly once', () => {
+    expect(new Set(PERMISSIONS).size).toBe(PERMISSIONS.length);
   });
 
   it('never grants a lower role something a higher role lacks', () => {
