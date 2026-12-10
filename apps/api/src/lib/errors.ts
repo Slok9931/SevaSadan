@@ -20,6 +20,7 @@ export const errors = {
     new AppError(403, 'FORBIDDEN', message),
   notFound: (what = 'Resource') => new AppError(404, 'NOT_FOUND', `${what} not found`),
   conflict: (message: string) => new AppError(409, 'CONFLICT', message),
+  serviceUnavailable: (message: string) => new AppError(503, 'SERVICE_UNAVAILABLE', message),
   tooManyRequests: (message = 'Too many requests. Please try again shortly') =>
     new AppError(429, 'TOO_MANY_REQUESTS', message),
 };

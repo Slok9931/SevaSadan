@@ -8,6 +8,8 @@ export default defineConfig({
       NODE_ENV: 'test',
       LOG_LEVEL: 'silent',
       MONGODB_URI: 'mongodb://localhost:27017/sevasadan-test',
+      JWT_ACCESS_SECRET: 'test-access-secret-test-access-secret',
+      OTP_SECRET: 'test-otp-secret-test-otp-secret-ab',
     },
   },
 });

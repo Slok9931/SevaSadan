@@ -11,6 +11,7 @@ describe('app config', () => {
     const valid = appConfigSchema.parse({
       staffEmails: { SUPER_ADMIN: [' Owner@Example.com '], TRUST_ADMIN: [], RECEPTIONIST: [] },
       contact: { whatsappBusinessNumber: '+919876543210', helplineNumber: '', supportEmail: '' },
+      verification: { phoneCodeDelivery: 'email' },
       retention: { dataRetentionYears: 2 },
     });
     expect(valid.staffEmails.SUPER_ADMIN).toEqual(['owner@example.com']);
@@ -18,6 +19,7 @@ describe('app config', () => {
     const typo = appConfigSchema.safeParse({
       staffEmails: { SUPER_ADMIN: ['not-an-email'], TRUST_ADMIN: [], RECEPTIONIST: [] },
       contact: { whatsappBusinessNumber: '98765', helplineNumber: '', supportEmail: '' },
+      verification: { phoneCodeDelivery: 'email' },
       retention: { dataRetentionYears: 2 },
     });
     expect(typo.success).toBe(false);

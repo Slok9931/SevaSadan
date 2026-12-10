@@ -30,6 +30,10 @@ const rawConfig = {
     helplineNumber: '',
     supportEmail: '',
   },
+  verification: {
+    // 'email' is the only option for now. 'sms' and 'whatsapp' come with a provider later.
+    phoneCodeDelivery: 'email',
+  },
   retention: {
     dataRetentionYears: 2,
   },

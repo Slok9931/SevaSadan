@@ -17,6 +17,14 @@ export const appConfigSchema = z.object({
     helplineNumber: z.string().max(30),
     supportEmail: z.union([emailSchema, z.literal('')]),
   }),
+  verification: z.object({
+    /**
+     * How pilgrim sign-in codes are delivered. Only "email" is available today. "sms" and
+     * "whatsapp" are reserved for when a provider is connected; choosing them now stops the
+     * server at startup with an explanation.
+     */
+    phoneCodeDelivery: z.enum(['email', 'sms', 'whatsapp']),
+  }),
   retention: z.object({
     /** Booking and visit records older than this are deleted to keep the free database small. */
     dataRetentionYears: z.number().int().min(1).max(10),

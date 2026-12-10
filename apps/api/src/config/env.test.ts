@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { parseEnv } from './env';
 
-const base = { MONGODB_URI: 'mongodb://localhost/test' };
+const secret = 'x'.repeat(32);
+const base = {
+  MONGODB_URI: 'mongodb://localhost/test',
+  JWT_ACCESS_SECRET: secret,
+  OTP_SECRET: secret,
+};
 
 describe('parseEnv', () => {
   it('applies defaults and splits the CORS list', () => {
@@ -21,18 +26,27 @@ describe('parseEnv', () => {
     );
   });
 
-  it('requires docs credentials in production', () => {
-    expect(() => parseEnv({ ...base, NODE_ENV: 'production', ENABLE_DOCS: 'true' })).toThrow(
-      /DOCS_USER/,
-    );
+  it('requires a key for the chosen email provider and forbids console mail in production', () => {
+    expect(() => parseEnv({ ...base, EMAIL_PROVIDER: 'brevo' })).toThrow(/BREVO_API_KEY/);
+    expect(() => parseEnv({ ...base, NODE_ENV: 'production' })).toThrow(/console provider/);
     expect(
-      parseEnv({
-        ...base,
-        NODE_ENV: 'production',
-        ENABLE_DOCS: 'true',
-        DOCS_USER: 'a',
-        DOCS_PASSWORD: 'b',
-      }).ENABLE_DOCS,
-    ).toBe(true);
+      parseEnv({ ...base, EMAIL_PROVIDER: 'resend', RESEND_API_KEY: 're_test' }).EMAIL_PROVIDER,
+    ).toBe('resend');
+  });
+
+  it('requires a long secret for signing sessions', () => {
+    expect(() => parseEnv({ ...base, JWT_ACCESS_SECRET: 'short' })).toThrow(/JWT_ACCESS_SECRET/);
+  });
+
+  it('requires docs credentials in production', () => {
+    const production = {
+      ...base,
+      NODE_ENV: 'production',
+      EMAIL_PROVIDER: 'resend',
+      RESEND_API_KEY: 'key',
+      ENABLE_DOCS: 'true',
+    };
+    expect(() => parseEnv(production)).toThrow(/DOCS_USER/);
+    expect(parseEnv({ ...production, DOCS_USER: 'a', DOCS_PASSWORD: 'b' }).ENABLE_DOCS).toBe(true);
   });
 });

@@ -26,6 +26,14 @@ const envSchema = z
           .filter(Boolean),
       ),
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(1),
+    JWT_ACCESS_SECRET: z.string().min(32, 'must be at least 32 characters'),
+    OTP_SECRET: z.string().min(32, 'must be at least 32 characters'),
+    GOOGLE_CLIENT_ID: optionalString,
+    EMAIL_PROVIDER: z.enum(['console', 'brevo', 'resend']).default('console'),
+    EMAIL_FROM_ADDRESS: z.string().email().default('no-reply@example.com'),
+    EMAIL_FROM_NAME: z.string().min(1).default('SevaSadan'),
+    BREVO_API_KEY: optionalString,
+    RESEND_API_KEY: optionalString,
     SENTRY_DSN: optionalUrl,
     GIT_SHA: optionalString,
     ENABLE_DOCS: booleanFlag,
@@ -35,6 +43,27 @@ const envSchema = z
     RENDER_EXTERNAL_URL: optionalUrl,
   })
   .superRefine((env, ctx) => {
+    if (env.EMAIL_PROVIDER === 'brevo' && !env.BREVO_API_KEY) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['BREVO_API_KEY'],
+        message: 'is required when EMAIL_PROVIDER is brevo',
+      });
+    }
+    if (env.EMAIL_PROVIDER === 'resend' && !env.RESEND_API_KEY) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['RESEND_API_KEY'],
+        message: 'is required when EMAIL_PROVIDER is resend',
+      });
+    }
+    if (env.NODE_ENV === 'production' && env.EMAIL_PROVIDER === 'console') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['EMAIL_PROVIDER'],
+        message: 'the console provider only prints codes and cannot be used in production',
+      });
+    }
     if (
       env.NODE_ENV === 'production' &&
       env.ENABLE_DOCS &&
