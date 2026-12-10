@@ -64,6 +64,8 @@ export const roomSchema = z.object({
   floor: z.number().optional(),
   status: z.enum(ROOM_STATUSES),
   notes: z.string().optional(),
+  /** Set while a checked-in booking is using the room. */
+  occupiedByBookingId: z.string().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
