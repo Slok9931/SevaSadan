@@ -34,6 +34,7 @@
   --color-footer: var(--color-maroon-950);
   --color-footer-foreground: var(--color-maroon-100);
   --color-success: var(--color-green-700);
+  --color-danger: var(--color-maroon-700);
   --theme-color: rgb(var(--color-primary)); /* read by the browser UI colour (see lib/theme.ts) */
 
   /* Typography */

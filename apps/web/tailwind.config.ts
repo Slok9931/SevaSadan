@@ -22,6 +22,7 @@ export default {
         band: { DEFAULT: color('band'), foreground: color('band-foreground') },
         footer: { DEFAULT: color('footer'), foreground: color('footer-foreground') },
         success: color('success'),
+        danger: color('danger'),
       },
       fontFamily: { display: ['var(--font-display)'], body: ['var(--font-body)'] },
       borderRadius: { sm: 'var(--radius-sm)', md: 'var(--radius-md)', lg: 'var(--radius-lg)' },
