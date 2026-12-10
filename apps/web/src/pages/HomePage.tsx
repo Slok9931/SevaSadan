@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BRAND } from '@sevasadan/shared';
 import logoUrl from '@/assets/logo.png';
+import { PremisesSection } from '@/components/PremisesSection';
 import { Button } from '@/components/ui/button';
 
 const STEPS = ['step1', 'step2', 'step3'] as const;
@@ -71,6 +72,7 @@ export function HomePage() {
           <p className="mt-2 text-lg">{t('home.free.body')}</p>
         </div>
       </section>
+      <PremisesSection />
     </>
   );
 }
