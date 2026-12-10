@@ -3,9 +3,16 @@
     "home": "Home",
     "book": "Book a stay",
     "donate": "Donate",
-    "staffLogin": "Staff sign in"
+    "staffLogin": "Staff sign in",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "admin": "Admin"
   },
-  "language": { "label": "Language", "en": "English", "hi": "हिन्दी" },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "hi": "हिन्दी"
+  },
   "skipToContent": "Skip to content",
   "home": {
     "lead": "A place to rest for those who come to worship. Your stay is free of charge. Book your visit ahead and arrive with your pass.",
@@ -27,9 +34,15 @@
     "free": {
       "title": "Your stay is free",
       "body": "There is no room rent. If you wish to give, donations are welcome and you will receive a receipt."
+    },
+    "premises": {
+      "title": "Our premises"
     }
   },
-  "cta": { "book": "Book a stay", "donate": "Donate" },
+  "cta": {
+    "book": "Book a stay",
+    "donate": "Donate"
+  },
   "comingSoon": {
     "title": "This page is on its way",
     "body": "We are building this part of the site. Please check back soon.",
@@ -49,5 +62,84 @@
     "connecting": "Connecting to the server…",
     "online": "Server connected",
     "offline": "Server unavailable. Trying again…"
+  },
+  "common": {
+    "loading": "Loading…",
+    "tryAgain": "Please try again.",
+    "retry": "Try again"
+  },
+  "auth": {
+    "pilgrim": {
+      "title": "Sign in",
+      "lead": "Enter your details. We will email you a 6-digit code.",
+      "name": "Full name",
+      "phone": "Mobile number",
+      "email": "Email address",
+      "sendCode": "Send code",
+      "sending": "Sending…",
+      "code": "6-digit code",
+      "codeSent": "We sent a code to {{email}}. It is valid for 10 minutes.",
+      "verify": "Verify and continue",
+      "verifying": "Checking…",
+      "changeDetails": "Use different details",
+      "phoneNote": "Your mobile number is kept as contact information. It is not verified yet."
+    },
+    "staff": {
+      "title": "Staff sign in",
+      "lead": "Use the Google account your trust has registered for you.",
+      "notConfigured": "Google sign-in is not set up yet. Ask the administrator to add the Google client ID.",
+      "signingIn": "Signing in…"
+    }
+  },
+  "admin": {
+    "title": "Admin",
+    "forbidden": "You do not have access to this page.",
+    "signedInAs": "Signed in as {{name}}"
+  },
+  "premises": {
+    "title": "Premises",
+    "add": "Add premises",
+    "newTitle": "New premises",
+    "empty": "No premises yet.",
+    "nameEn": "Name (English)",
+    "nameHi": "Name (Hindi)",
+    "addressEn": "Address (English)",
+    "addressHi": "Address (Hindi)",
+    "contactPhone": "Contact phone (optional)",
+    "active": "Open for pilgrims",
+    "activeHint": "Hidden premises are not shown on the public website.",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "edit": "Edit",
+    "open": "Open",
+    "hidden": "Hidden",
+    "back": "Back to premises",
+    "readOnly": "You can view premises but not change them."
+  },
+  "rooms": {
+    "title": "Rooms and dormitories",
+    "empty": "No rooms added yet.",
+    "number": "Room number",
+    "type": "Type",
+    "capacity": "Sleeps (people)",
+    "floor": "Floor (optional)",
+    "status": "Status",
+    "notes": "Notes (optional)",
+    "add": "Add room",
+    "update": "Update room",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "confirmDelete": "Delete room {{number}}?",
+    "types": {
+      "ROOM": "Room",
+      "DORMITORY": "Dormitory",
+      "HALL": "Hall"
+    },
+    "statuses": {
+      "AVAILABLE": "Available",
+      "OUT_OF_SERVICE": "Out of service"
+    },
+    "readOnly": "You can view rooms but not change them."
   }
 }
