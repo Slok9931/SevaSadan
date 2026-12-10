@@ -48,3 +48,6 @@ export type AuthSession = z.infer<typeof authSessionResponseSchema>['data'];
 export const codeSentResponseSchema = z.object({
   data: z.object({ expiresInSeconds: z.number(), resendAfterSeconds: z.number() }),
 });
+
+export type PilgrimCodeRequest = z.infer<typeof pilgrimCodeRequestSchema>;
+export type PilgrimCodeVerify = z.infer<typeof pilgrimCodeVerifySchema>;
