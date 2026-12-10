@@ -7,11 +7,13 @@ export type StaffRole = (typeof STAFF_ROLES)[number];
 
 export const PERMISSIONS = [
   'premises:manage',
+  'room:read',
   'room:manage',
   'notice:manage',
   'booking:create',
   'booking:read_own',
   'booking:cancel_own',
+  'room:read',
   'booking:read_all',
   'booking:manage',
   'walkin:create',
