@@ -28,7 +28,8 @@ Decisions confirmed for this project.
 
 ## Notes on identity verification
 
-- A phone number is verified with a one-time code. Sending SMS or WhatsApp codes is not free, so
+- Pilgrims sign in with a one-time code sent to their **email**. The account is identified by that verified email; the phone number is collected as contact information and is **not verified**. (Identifying accounts by an unverified phone number would let anyone claim someone else's number.) A phone-number code needs a paid SMS or WhatsApp provider, which can be switched on later through `verification.phoneCodeDelivery`.
+- Previous note: a phone number is verified with a one-time code. Sending SMS or WhatsApp codes is not free, so
   the provider is chosen in the phone verification step. Email codes are a free fallback.
 - Aadhaar numbers can be checked for **format** (12 digits with a valid checksum) at no cost.
   Confirming that a number really belongs to the person needs a government-approved verification

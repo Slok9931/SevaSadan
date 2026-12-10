@@ -23,16 +23,21 @@ restore once before real data arrives.
 
 Environment variables:
 
-| Variable           | Value                                                                  |
-| ------------------ | ---------------------------------------------------------------------- |
-| `NODE_VERSION`     | `22`                                                                   |
-| `NODE_ENV`         | `production`                                                           |
-| `MONGODB_URI`      | Atlas connection string                                                |
-| `CORS_ORIGINS`     | Your website address, for example `https://sevasadan.netlify.app`      |
-| `TRUST_PROXY_HOPS` | `2` (Netlify forwards to Render)                                       |
-| `PUBLIC_API_URL`   | Your Render address, for the in-process ping                           |
-| `ENABLE_DOCS`      | `true` or `false`. If `true`, also set `DOCS_USER` and `DOCS_PASSWORD` |
-| `SENTRY_DSN`       | Optional                                                               |
+| Variable             | Value                                                                  |
+| -------------------- | ---------------------------------------------------------------------- |
+| `NODE_VERSION`       | `22`                                                                   |
+| `NODE_ENV`           | `production`                                                           |
+| `MONGODB_URI`        | Atlas connection string                                                |
+| `JWT_ACCESS_SECRET`  | A random string of 32 or more characters (see `.env.example`)          |
+| `OTP_SECRET`         | A different random string of 32 or more characters                     |
+| `GOOGLE_CLIENT_ID`   | Google OAuth client ID for staff sign-in                               |
+| `EMAIL_PROVIDER`     | `brevo` or `resend`, with `BREVO_API_KEY` or `RESEND_API_KEY`          |
+| `EMAIL_FROM_ADDRESS` | A sender address your email provider has verified                      |
+| `CORS_ORIGINS`       | Your website address, for example `https://sevasadan.netlify.app`      |
+| `TRUST_PROXY_HOPS`   | `2` (Netlify forwards to Render)                                       |
+| `PUBLIC_API_URL`     | Your Render address, for the in-process ping                           |
+| `ENABLE_DOCS`        | `true` or `false`. If `true`, also set `DOCS_USER` and `DOCS_PASSWORD` |
+| `SENTRY_DSN`         | Optional                                                               |
 
 Create a **Deploy Hook** in Render and save its URL as the GitHub repository secret
 `RENDER_DEPLOY_HOOK_URL`. Add the repository variable `API_URL` with your Render address.
@@ -45,6 +50,21 @@ wake. One always-on free service uses almost all of the monthly free hours, so r
 1. Import the repository. The settings come from `netlify.toml`.
 2. Edit `netlify.toml` and replace `REPLACE-WITH-YOUR-API.onrender.com` with your Render address.
    Netlify forwards `/api/*` to the API so the browser sees one address and login cookies work.
+
+Set the Netlify environment variable `VITE_GOOGLE_CLIENT_ID` to the same Google client ID.
+
+## 3b. Google sign-in for staff
+
+1. In Google Cloud Console create an OAuth client of type **Web application**.
+2. Add your website address (for example `https://sevasadan.netlify.app`) and
+   `http://localhost:5173` as **Authorised JavaScript origins**. No redirect URI is needed.
+3. Put the client ID in `GOOGLE_CLIENT_ID` (API) and `VITE_GOOGLE_CLIENT_ID` (website).
+4. Add staff Google emails to `apps/api/src/config/app.config.ts` and redeploy.
+
+## 3c. Email for sign-in codes
+
+Create a free Brevo or Resend account, verify a sender address, and set `EMAIL_PROVIDER` and the
+matching API key. `console` only prints codes and is refused in production.
 
 ## 4. Keep-alive pinger
 

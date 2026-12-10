@@ -49,7 +49,8 @@ You need Node.js 22 or newer (see `.nvmrc`) and a MongoDB database (a free Atlas
 
 ```bash
 npm install
-cp apps/api/.env.example apps/api/.env   # then fill in MONGODB_URI
+cp apps/api/.env.example apps/api/.env   # fill in MONGODB_URI and the two secrets
+cp apps/web/.env.example apps/web/.env.local   # add the Google client ID when you have it
 npm run dev                              # API on :8080, website on :5173
 ```
 
@@ -73,6 +74,7 @@ API documentation is served at `/docs` when `ENABLE_DOCS=true`.
   List Google account emails under `SUPER_ADMIN`, `TRUST_ADMIN` and `RECEPTIONIST`, and add the
   business WhatsApp number when you have it.
 - **Colours, fonts, spacing:** [`apps/web/src/styles/theme.css`](apps/web/src/styles/theme.css).
+- **Phone verification delivery:** `verification.phoneCodeDelivery` in the same file. Only `email` works today; `sms` and `whatsapp` are reserved for when a provider is connected.
 - **Secrets:** environment variables only. See [`apps/api/.env.example`](apps/api/.env.example).
 
 ## Deployment
