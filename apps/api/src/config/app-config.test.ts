@@ -19,7 +19,19 @@ describe('app config', () => {
         maxUpcomingBookingsPerPilgrim: 3,
         noShowAfterDays: 1,
       },
-      retention: { dataRetentionYears: 2 },
+      donation: {
+        minimumAmountInr: 10,
+        suggestedAmountsInr: [101],
+        organisation: {
+          legalName: 'Trust',
+          address: '',
+          registrationNumber: '',
+          pan: '',
+          section80G: '',
+        },
+        receiptPrefix: 'SS',
+      },
+      retention: { dataRetentionYears: 2, deleteDonationsAfterRetention: false },
     });
     expect(valid.staffEmails.SUPER_ADMIN).toEqual(['owner@example.com']);
 
@@ -34,7 +46,19 @@ describe('app config', () => {
         maxUpcomingBookingsPerPilgrim: 3,
         noShowAfterDays: 1,
       },
-      retention: { dataRetentionYears: 2 },
+      donation: {
+        minimumAmountInr: 10,
+        suggestedAmountsInr: [101],
+        organisation: {
+          legalName: 'Trust',
+          address: '',
+          registrationNumber: '',
+          pan: '',
+          section80G: '',
+        },
+        receiptPrefix: 'SS',
+      },
+      retention: { dataRetentionYears: 2, deleteDonationsAfterRetention: false },
     });
     expect(typo.success).toBe(false);
   });

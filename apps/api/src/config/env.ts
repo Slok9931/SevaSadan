@@ -31,6 +31,9 @@ const envSchema = z
     ID_HASH_SECRET: z.string().min(32, 'must be at least 32 characters'),
     WEB_BASE_URL: z.string().url().default('http://localhost:5173'),
     MAINTENANCE_TOKEN: z.preprocess(emptyToUndefined, z.string().min(24).optional()),
+    RAZORPAY_KEY_ID: optionalString,
+    RAZORPAY_KEY_SECRET: optionalString,
+    RAZORPAY_WEBHOOK_SECRET: optionalString,
     GOOGLE_CLIENT_ID: optionalString,
     EMAIL_PROVIDER: z.enum(['console', 'brevo', 'resend']).default('console'),
     EMAIL_FROM_ADDRESS: z.string().email().default('no-reply@example.com'),
@@ -46,6 +49,13 @@ const envSchema = z
     RENDER_EXTERNAL_URL: optionalUrl,
   })
   .superRefine((env, ctx) => {
+    if (Boolean(env.RAZORPAY_KEY_ID) !== Boolean(env.RAZORPAY_KEY_SECRET)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['RAZORPAY_KEY_SECRET'],
+        message: 'RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET must be set together',
+      });
+    }
     if (env.EMAIL_PROVIDER === 'brevo' && !env.BREVO_API_KEY) {
       ctx.addIssue({
         code: 'custom',

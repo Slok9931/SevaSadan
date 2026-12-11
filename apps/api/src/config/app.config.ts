@@ -41,8 +41,23 @@ const rawConfig = {
     maxUpcomingBookingsPerPilgrim: 3,
     noShowAfterDays: 1,
   },
+  donation: {
+    minimumAmountInr: 10,
+    suggestedAmountsInr: [101, 501, 1100, 2100],
+    // Printed on receipts. Add the trust's registration, PAN and 80G details when you have them.
+    organisation: {
+      legalName: 'Bihari Ji Mitra Mandal',
+      address: '',
+      registrationNumber: '',
+      pan: '',
+      section80G: '',
+    },
+    receiptPrefix: 'SS',
+  },
   retention: {
     dataRetentionYears: 2,
+    // Donation records are kept for the trust's accounts unless you turn this on.
+    deleteDonationsAfterRetention: false,
   },
 };
 
