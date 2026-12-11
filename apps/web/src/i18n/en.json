@@ -7,7 +7,8 @@
     "signIn": "Sign in",
     "signOut": "Sign out",
     "admin": "Admin",
-    "myBookings": "My bookings"
+    "myBookings": "My bookings",
+    "desk": "Reception desk"
   },
   "language": {
     "label": "Language",
@@ -185,5 +186,42 @@
     "rooms": "Room",
     "notFound": "We could not find this pass. Please check the link in your email.",
     "print": "Print or save"
+  },
+  "desk": {
+    "title": "Reception desk",
+    "premises": "Place",
+    "find": "Find a guest",
+    "findHint": "Scan or type the booking reference, phone number or name",
+    "search": "Search",
+    "results": "Search results",
+    "noResults": "No booking found.",
+    "arriving": "Arriving today",
+    "staying": "Staying now",
+    "none": "None.",
+    "checkIn": "Check in",
+    "checkOut": "Check out",
+    "cancel": "Cancel booking",
+    "noShow": "Did not arrive",
+    "chooseRooms": "Choose rooms",
+    "confirmCheckIn": "Confirm check-in",
+    "needRooms": "Choose at least one room.",
+    "inUse": "In use",
+    "outOfService": "Out of service",
+    "free": "Free",
+    "sleeps": "Sleeps {{count}}",
+    "roomsBoard": "Rooms",
+    "noRooms": "No rooms have been added to this place yet.",
+    "confirmCancel": "Cancel booking {{reference}}?",
+    "confirmNoShow": "Mark {{reference}} as not arrived?",
+    "confirmCheckOut": "Check out {{reference}}?",
+    "from": "Arrives {{date}}",
+    "walkIn": {
+      "title": "Guest without a booking",
+      "name": "Guest name",
+      "phone": "Phone number",
+      "nights": "Nights",
+      "submit": "Register and place in rooms",
+      "done": "{{name}} is checked in to room {{rooms}}."
+    }
   }
 }
