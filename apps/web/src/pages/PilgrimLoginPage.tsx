@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { z } from 'zod';
 import { pilgrimCodeRequestSchema, pilgrimCodeVerifySchema } from '@sevasadan/shared';
@@ -19,7 +19,11 @@ type CodeValues = z.output<typeof pilgrimCodeVerifySchema>;
 export function PilgrimLoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const user = useAuthStore((state) => state.user);
+  // Only paths inside this site are allowed, so the link cannot send people elsewhere.
+  const requested = searchParams.get('next') ?? '/';
+  const next = requested.startsWith('/') && !requested.startsWith('//') ? requested : '/';
   const [pending, setPending] = useState<DetailsValues | null>(null);
   const requestCode = useRequestPilgrimCode();
   const verifyCode = useVerifyPilgrimCode();
@@ -33,7 +37,7 @@ export function PilgrimLoginPage() {
     defaultValues: { email: '', code: '' },
   });
 
-  if (user) return <Navigate to="/" replace />;
+  if (user) return <Navigate to={next} replace />;
 
   const sendCode = details.handleSubmit((values) =>
     requestCode.mutate(values, {
@@ -45,7 +49,7 @@ export function PilgrimLoginPage() {
   );
 
   const verify = code.handleSubmit((values) =>
-    verifyCode.mutate(values, { onSuccess: () => navigate('/', { replace: true }) }),
+    verifyCode.mutate(values, { onSuccess: () => navigate(next, { replace: true }) }),
   );
 
   return (

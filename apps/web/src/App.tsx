@@ -3,6 +3,10 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { AdminLayout } from '@/pages/admin/AdminLayout';
 import { AdminPremisesPage } from '@/pages/admin/AdminPremisesPage';
 import { PremisesEditPage } from '@/pages/admin/PremisesEditPage';
+import { RequireSignIn } from '@/components/auth/RequireSignIn';
+import { BookPage } from '@/pages/BookPage';
+import { MyBookingsPage } from '@/pages/MyBookingsPage';
+import { PassPage } from '@/pages/PassPage';
 import { ComingSoonPage } from '@/pages/ComingSoonPage';
 import { HomePage } from '@/pages/HomePage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
@@ -14,7 +18,23 @@ export function App() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route index element={<HomePage />} />
-        <Route path="book" element={<ComingSoonPage titleKey="nav.book" />} />
+        <Route
+          path="book"
+          element={
+            <RequireSignIn>
+              <BookPage />
+            </RequireSignIn>
+          }
+        />
+        <Route
+          path="my-bookings"
+          element={
+            <RequireSignIn>
+              <MyBookingsPage />
+            </RequireSignIn>
+          }
+        />
+        <Route path="pass/:reference" element={<PassPage />} />
         <Route path="donate" element={<ComingSoonPage titleKey="nav.donate" />} />
         <Route path="login" element={<PilgrimLoginPage />} />
         <Route path="staff" element={<StaffLoginPage />} />
