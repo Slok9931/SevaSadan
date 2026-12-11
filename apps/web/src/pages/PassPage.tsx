@@ -30,7 +30,7 @@ export function PassPage() {
           {t('pass.notFound')}
         </p>
         <Button asChild variant="outline" className="mt-6">
-          <Link to="/">{t('comingSoon.back')}</Link>
+          <Link to="/">{t('common.backHome')}</Link>
         </Button>
       </section>
     );

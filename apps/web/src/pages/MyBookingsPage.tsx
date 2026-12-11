@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { MyDonations } from '@/components/MyDonations';
 import { BookingStatusBadge } from '@/components/BookingStatusBadge';
 import { Button } from '@/components/ui/button';
 import { useCancelBooking, useMyBookings } from '@/lib/booking-api';
@@ -90,6 +91,7 @@ export function MyBookingsPage() {
           </li>
         ))}
       </ul>
+      <MyDonations />
     </section>
   );
 }
