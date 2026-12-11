@@ -222,4 +222,168 @@ export class FakeRoomRepository implements RoomRepository {
     if (!existing || existing.premisesId !== premisesId) return false;
     return this.items.delete(roomId);
   }
+
+  async claim(premisesId: string, roomIds: string[], bookingId: string) {
+    const rooms = roomIds.map((id) => this.items.get(id));
+    if (rooms.some((room) => !room || room.premisesId !== premisesId || room.occupiedByBookingId)) {
+      return false;
+    }
+    for (const room of rooms)
+      this.items.set(room!.id, { ...room!, occupiedByBookingId: bookingId });
+    return true;
+  }
+
+  async releaseByBooking(bookingId: string) {
+    for (const room of this.items.values()) {
+      if (room.occupiedByBookingId === bookingId) {
+        this.items.set(room.id, { ...room, occupiedByBookingId: undefined });
+      }
+    }
+  }
+}
+
+// ---------- bookings ----------
+import { daysBetween, type BookingStatus } from '@sevasadan/shared';
+import type {
+  BookingFilter,
+  BookingPatch,
+  BookingRecord,
+  BookingRepository,
+  InventoryRepository,
+  NewBooking,
+} from '../src/modules/bookings/booking.ports';
+
+export class FakeBookingRepository implements BookingRepository {
+  readonly items = new Map<string, BookingRecord>();
+
+  async create(input: NewBooking) {
+    if ([...this.items.values()].some((item) => item.reference === input.reference)) {
+      throw errors.conflict('Reference already in use');
+    }
+    const record: BookingRecord = {
+      ...input,
+      id: objectId(),
+      people: input.adults + input.children,
+      nights: daysBetween(input.arrivalDate, input.departureDate),
+      status: 'CONFIRMED',
+      roomIds: [],
+      roomNumbers: [],
+      createdAt: new Date().toISOString(),
+    };
+    this.items.set(record.id, record);
+    return record;
+  }
+
+  async findById(id: string) {
+    return this.items.get(id) ?? null;
+  }
+
+  async findByReference(reference: string) {
+    return [...this.items.values()].find((item) => item.reference === reference) ?? null;
+  }
+
+  async listByPilgrim(pilgrimId: string) {
+    return [...this.items.values()].filter((item) => item.pilgrimId === pilgrimId);
+  }
+
+  async countUpcomingForPilgrim(pilgrimId: string, fromDate: string) {
+    return [...this.items.values()].filter(
+      (item) =>
+        item.pilgrimId === pilgrimId &&
+        ['CONFIRMED', 'CHECKED_IN'].includes(item.status) &&
+        item.departureDate > fromDate,
+    ).length;
+  }
+
+  async search(filter: BookingFilter) {
+    const q = filter.q?.toLowerCase();
+    const digits = filter.q?.replace(/\D/g, '') ?? '';
+    return [...this.items.values()]
+      .filter((item) => !filter.premisesId || item.premisesId === filter.premisesId)
+      .filter((item) => !filter.statuses?.length || filter.statuses.includes(item.status))
+      .filter((item) => !filter.arrivalDate || item.arrivalDate === filter.arrivalDate)
+      .filter(
+        (item) =>
+          !q ||
+          item.reference.toLowerCase().startsWith(q) ||
+          item.leadName.toLowerCase().includes(q) ||
+          (digits.length >= 4 && item.phone.endsWith(digits)),
+      )
+      .slice(0, filter.limit);
+  }
+
+  async transition(id: string, from: BookingStatus[], patch: BookingPatch) {
+    const existing = this.items.get(id);
+    if (!existing || !from.includes(existing.status)) return null;
+    const { checkedInAt, checkedOutAt, cancelledAt, ...rest } = patch;
+    const record: BookingRecord = {
+      ...existing,
+      ...rest,
+      checkedInAt: checkedInAt?.toISOString() ?? existing.checkedInAt,
+      checkedOutAt: checkedOutAt?.toISOString() ?? existing.checkedOutAt,
+      cancelledAt: cancelledAt?.toISOString() ?? existing.cancelledAt,
+    };
+    this.items.set(id, record);
+    return record;
+  }
+
+  async findConfirmedArrivingBefore(date: string) {
+    return [...this.items.values()].filter(
+      (item) => item.status === 'CONFIRMED' && item.arrivalDate < date,
+    );
+  }
+
+  async deleteDepartedBefore(date: string) {
+    let removed = 0;
+    for (const item of [...this.items.values()]) {
+      if (item.departureDate < date) {
+        this.items.delete(item.id);
+        removed += 1;
+      }
+    }
+    return removed;
+  }
+}
+
+export class FakeInventoryRepository implements InventoryRepository {
+  readonly counts = new Map<string, number>();
+  private key = (premisesId: string, date: string) => `${premisesId}|${date}`;
+
+  async booked(premisesId: string, nights: string[]) {
+    return Object.fromEntries(
+      nights.map((date) => [date, this.counts.get(this.key(premisesId, date)) ?? 0]),
+    );
+  }
+
+  // Everything in this method is synchronous, so like the database version it cannot interleave.
+  async reserve(premisesId: string, nights: string[], people: number, capacity: number) {
+    const fits = nights.every(
+      (date) => (this.counts.get(this.key(premisesId, date)) ?? 0) + people <= capacity,
+    );
+    if (!fits) return false;
+    for (const date of nights) {
+      const key = this.key(premisesId, date);
+      this.counts.set(key, (this.counts.get(key) ?? 0) + people);
+    }
+    return true;
+  }
+
+  async release(premisesId: string, nights: string[], people: number) {
+    for (const date of nights) {
+      const key = this.key(premisesId, date);
+      const current = this.counts.get(key) ?? 0;
+      if (current >= people) this.counts.set(key, current - people);
+    }
+  }
+
+  async deleteBefore(date: string) {
+    let removed = 0;
+    for (const key of [...this.counts.keys()]) {
+      if (key.split('|')[1]! < date) {
+        this.counts.delete(key);
+        removed += 1;
+      }
+    }
+    return removed;
+  }
 }
