@@ -6,6 +6,13 @@ import {
 import { z } from 'zod';
 import {
   authSessionResponseSchema,
+  donationInputSchema,
+  donationListQuerySchema,
+  donationListResponseSchema,
+  donationOrderResponseSchema,
+  donationResponseSchema,
+  donationVerifySchema,
+  receiptResponseSchema,
   availabilityQuerySchema,
   availabilityResponseSchema,
   bookingInputSchema,
@@ -370,6 +377,80 @@ for (const [action, summary] of [
     },
   });
 }
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/v1/donations/order',
+  tags: ['Donations'],
+  summary: 'Start a donation. Returns what the Razorpay checkout needs. No sign-in required.',
+  request: { body: body(donationInputSchema) },
+  responses: {
+    201: ok('Order created', donationOrderResponseSchema),
+    503: { description: 'Donations are not open yet' },
+    422: errorResponses[422],
+  },
+});
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/v1/donations/verify',
+  tags: ['Donations'],
+  summary: 'Confirm a payment from the browser. The signature is checked on the server.',
+  request: { body: body(donationVerifySchema) },
+  responses: {
+    200: ok('Paid, with the receipt number', donationResponseSchema),
+    400: { description: 'Payment could not be verified' },
+  },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/v1/donations/receipts/{token}',
+  tags: ['Donations'],
+  summary: 'A receipt, opened from the secret link in the email',
+  request: { params: z.object({ token: z.string() }) },
+  responses: { 200: ok('Receipt', receiptResponseSchema), 404: { description: 'No such receipt' } },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/v1/donations/mine',
+  tags: ['Donations'],
+  summary: "The signed-in pilgrim's paid donations",
+  security: secured,
+  responses: {
+    200: ok('Donations', z.object({ data: donationListResponseSchema.shape.data })),
+    401: { description: 'Not signed in' },
+  },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/v1/admin/donations',
+  tags: ['Admin'],
+  summary: 'Paid donations with a total (permission donation:read_all)',
+  security: secured,
+  request: { query: donationListQuerySchema },
+  responses: { 200: ok('Donations', donationListResponseSchema), ...errorResponses },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/v1/admin/donations/export.csv',
+  tags: ['Admin'],
+  summary: 'Spreadsheet of paid donations (permission donation:export)',
+  security: secured,
+  request: { query: donationListQuerySchema },
+  responses: { 200: { description: 'CSV file' }, ...errorResponses },
+});
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/v1/webhooks/razorpay',
+  tags: ['Donations'],
+  summary: 'Razorpay webhook. The X-Razorpay-Signature header is checked against the raw body.',
+  responses: { 200: { description: 'Accepted' }, 400: { description: 'Invalid signature' } },
+});
 
 export function buildOpenApiDocument() {
   return new OpenApiGeneratorV3(registry.definitions).generateDocument({

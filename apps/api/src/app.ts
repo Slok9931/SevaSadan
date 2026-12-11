@@ -12,6 +12,11 @@ import {
   createPublicBookingRouter,
 } from './modules/bookings/booking.routes';
 import type { Container } from './container';
+import {
+  createAdminDonationRouter,
+  createPublicDonationRouter,
+  createWebhookRouter,
+} from './modules/donations/donation.routes';
 import { createMaintenanceRouter } from './modules/maintenance/maintenance.routes';
 import { createAuthMiddleware } from './middleware/authenticate';
 import { createAuthRouter } from './modules/auth/auth.routes';
@@ -64,6 +69,12 @@ export function createApp(container: Container): Express {
 
   app.use(helmet());
   app.use(cors({ origin: env.CORS_ORIGINS, credentials: true }));
+  // Razorpay's webhook needs the exact bytes it sent, so it is read before the JSON parser.
+  app.use(
+    '/api/v1/webhooks',
+    express.raw({ type: '*/*', limit: '100kb' }),
+    createWebhookRouter(container.donations),
+  );
   app.use(express.json({ limit: '100kb' }));
   app.use(globalRateLimiter);
 
@@ -76,10 +87,12 @@ export function createApp(container: Container): Express {
   );
   app.use('/api/v1', createPublicPremisesRouter(container.premises));
   app.use('/api/v1', createMaintenanceRouter(container.maintenance, env.MAINTENANCE_TOKEN));
+  app.use('/api/v1', createPublicDonationRouter(container.donations, authMiddleware));
   app.use('/api/v1', createPublicBookingRouter(container.bookings));
   app.use('/api/v1', createPilgrimBookingRouter(container.bookings, authMiddleware));
   app.use('/api/v1/admin', createAdminPremisesRouter(container.premises, authMiddleware));
   app.use('/api/v1/admin', createAdminBookingRouter(container.bookings, authMiddleware));
+  app.use('/api/v1/admin', createAdminDonationRouter(container.donations, authMiddleware));
 
   app.use(notFoundHandler);
   Sentry.setupExpressErrorHandler(app);

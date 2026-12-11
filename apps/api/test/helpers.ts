@@ -3,6 +3,7 @@ import { createApp } from '../src/app';
 import type { Container } from '../src/container';
 import { createAuthService } from '../src/modules/auth/auth.service';
 import { createTokenService } from '../src/modules/auth/token.service';
+import { createDonationService } from '../src/modules/donations/donation.service';
 import { createBookingService } from '../src/modules/bookings/booking.service';
 import {
   createMaintenanceService,
@@ -13,7 +14,10 @@ import { createPremisesService } from '../src/modules/premises/premises.service'
 import {
   FakeBookingRepository,
   FakeCodeRepository,
+  FakeCounterRepository,
+  FakeDonationRepository,
   FakeEmailSender,
+  FakePaymentGateway,
   FakeGoogleVerifier,
   FakeInventoryRepository,
   FakePremisesRepository,
@@ -40,7 +44,20 @@ export const TEST_BOOKING_LIMITS = {
 /** Fixed clock so booking tests do not depend on the day they run. */
 export const TEST_NOW = new Date('2026-12-10T06:00:00Z'); // 11:30 on 10 December in India
 
-export function buildTestApp(options: { now?: Date } = {}) {
+export const TEST_DONATION_CONFIG = {
+  minimumAmountInr: 10,
+  suggestedAmountsInr: [101, 501],
+  organisation: {
+    legalName: 'Bihari Ji Mitra Mandal',
+    address: 'Temple Road',
+    registrationNumber: 'REG-123',
+    pan: '',
+    section80G: '',
+  },
+  receiptPrefix: 'SS',
+};
+
+export function buildTestApp(options: { now?: Date; donationsEnabled?: boolean } = {}) {
   let clock = options.now ?? TEST_NOW;
   const now = () => clock;
   const emailSender = new FakeEmailSender();
@@ -90,16 +107,28 @@ export function buildTestApp(options: { now?: Date } = {}) {
     generateReference: () => `SS-TEST${String((counter += 1)).padStart(2, '0')}`,
     generatePassCode: () => `CODE${String(counter).padStart(6, '0')}`,
   });
+  const donationRepository = new FakeDonationRepository(now);
+  const gateway = new FakePaymentGateway();
+  const donations = createDonationService({
+    donations: donationRepository,
+    counters: new FakeCounterRepository(),
+    gateway: options.donationsEnabled === false ? null : gateway,
+    keyId: 'rzp_test_key',
+    emailSender,
+    config: TEST_DONATION_CONFIG,
+    webBaseUrl: 'https://sevasadan.test',
+    now,
+  });
   const taskDeps = {
     bookings: bookingRepository,
     inventory,
     bookingService: bookings,
     booking: TEST_BOOKING_LIMITS,
-    retention: { dataRetentionYears: 2 },
+    retention: { dataRetentionYears: 2, deleteDonationsAfterRetention: false },
     now,
   };
   const maintenance = createMaintenanceService([noShowTask(taskDeps), purgeStaysTask(taskDeps)]);
-  const container: Container = { tokens, auth, premises, bookings, maintenance };
+  const container: Container = { tokens, auth, premises, bookings, maintenance, donations };
 
   return {
     app: createApp(container),
@@ -110,6 +139,9 @@ export function buildTestApp(options: { now?: Date } = {}) {
     inventory,
     bookings,
     maintenance,
+    donations,
+    donationRepository,
+    gateway,
     setNow: (date: Date) => {
       clock = date;
     },

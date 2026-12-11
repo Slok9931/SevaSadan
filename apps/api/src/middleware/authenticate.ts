@@ -12,6 +12,19 @@ export function createAuthMiddleware(tokens: TokenService) {
     next();
   };
 
+  /** Identifies the user when a valid token is sent, and carries on as a visitor otherwise. */
+  const optionalAuthenticate: RequestHandler = async (req, _res, next) => {
+    const [scheme, token] = (req.headers.authorization ?? '').split(' ');
+    if (scheme === 'Bearer' && token) {
+      try {
+        req.auth = await tokens.verifyAccessToken(token);
+      } catch {
+        // An expired token should not stop someone from donating as a guest.
+      }
+    }
+    next();
+  };
+
   /** Requires the signed-in user's role to include every listed permission. */
   const requirePermission =
     (...permissions: Permission[]): RequestHandler =>
@@ -23,7 +36,7 @@ export function createAuthMiddleware(tokens: TokenService) {
       next();
     };
 
-  return { authenticate, requirePermission };
+  return { authenticate, optionalAuthenticate, requirePermission };
 }
 
 export type AuthMiddleware = ReturnType<typeof createAuthMiddleware>;

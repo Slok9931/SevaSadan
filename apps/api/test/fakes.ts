@@ -387,3 +387,155 @@ export class FakeInventoryRepository implements InventoryRepository {
     return removed;
   }
 }
+
+// ---------- donations ----------
+import type {
+  CounterRepository,
+  DonationFilter,
+  DonationRecord,
+  DonationRepository,
+  NewDonation,
+  PaymentGateway,
+} from '../src/modules/donations/donation.ports';
+
+export class FakeDonationRepository implements DonationRepository {
+  readonly items = new Map<string, DonationRecord>();
+
+  constructor(private readonly now: () => Date) {}
+
+  async create(input: NewDonation) {
+    const clash = [...this.items.values()].some(
+      (item) => item.reference === input.reference || item.receiptToken === input.receiptToken,
+    );
+    if (clash) throw errors.conflict('Reference already in use');
+    const record: DonationRecord = {
+      ...input,
+      id: objectId(),
+      status: 'CREATED',
+      createdAt: this.now(),
+    };
+    this.items.set(record.id, record);
+    return record;
+  }
+
+  async findById(id: string) {
+    return this.items.get(id) ?? null;
+  }
+
+  async findByOrderId(orderId: string) {
+    return [...this.items.values()].find((item) => item.orderId === orderId) ?? null;
+  }
+
+  async findByReceiptToken(token: string) {
+    return [...this.items.values()].find((item) => item.receiptToken === token) ?? null;
+  }
+
+  async setOrderId(id: string, orderId: string) {
+    const item = this.items.get(id);
+    if (item) this.items.set(id, { ...item, orderId });
+  }
+
+  async markPaid(id: string, details: { paymentId: string; paidAt: Date }) {
+    const item = this.items.get(id);
+    if (!item || item.status !== 'CREATED') return null;
+    const record: DonationRecord = { ...item, status: 'PAID', ...details };
+    this.items.set(id, record);
+    return record;
+  }
+
+  async setReceiptNumber(id: string, receiptNumber: string) {
+    const item = this.items.get(id);
+    if (!item || item.status !== 'PAID' || item.receiptNumber) return null;
+    const record = { ...item, receiptNumber };
+    this.items.set(id, record);
+    return record;
+  }
+
+  async listPaidWithoutReceipt(paidBefore: Date) {
+    return [...this.items.values()]
+      .filter((item) => item.status === 'PAID' && !item.receiptNumber && item.paidAt! < paidBefore)
+      .sort((a, b) => a.paidAt!.getTime() - b.paidAt!.getTime());
+  }
+
+  private paid(filter: Omit<DonationFilter, 'limit'>) {
+    return [...this.items.values()].filter(
+      (item) =>
+        item.status === 'PAID' &&
+        (!filter.paidFrom || item.paidAt! >= filter.paidFrom) &&
+        (!filter.paidTo || item.paidAt! < filter.paidTo),
+    );
+  }
+
+  async listPaid(filter: DonationFilter) {
+    return this.paid(filter)
+      .sort((a, b) => b.paidAt!.getTime() - a.paidAt!.getTime())
+      .slice(0, filter.limit);
+  }
+
+  async totalPaid(filter: Omit<DonationFilter, 'limit'>) {
+    const paid = this.paid(filter);
+    return {
+      count: paid.length,
+      totalPaise: paid.reduce((sum, item) => sum + item.amountPaise, 0),
+    };
+  }
+
+  async listByUser(userId: string) {
+    return [...this.items.values()].filter(
+      (item) => item.userId === userId && item.status === 'PAID',
+    );
+  }
+
+  private deleteWhere(test: (item: DonationRecord) => boolean) {
+    let removed = 0;
+    for (const item of [...this.items.values()]) {
+      if (test(item)) {
+        this.items.delete(item.id);
+        removed += 1;
+      }
+    }
+    return removed;
+  }
+
+  async deleteUnpaidBefore(date: Date) {
+    return this.deleteWhere((item) => item.status === 'CREATED' && item.createdAt < date);
+  }
+
+  async deletePaidBefore(date: Date) {
+    return this.deleteWhere((item) => item.status === 'PAID' && item.paidAt! < date);
+  }
+}
+
+export class FakeCounterRepository implements CounterRepository {
+  private readonly values = new Map<string, number>();
+
+  async next(key: string) {
+    const value = (this.values.get(key) ?? 0) + 1;
+    this.values.set(key, value);
+    return value;
+  }
+}
+
+/** A payment gateway with simple, predictable signatures for tests. */
+export class FakePaymentGateway implements PaymentGateway {
+  private orders = 0;
+  failOrders = false;
+
+  async createOrder() {
+    if (this.failOrders) throw new Error('gateway down');
+    this.orders += 1;
+    return { orderId: `order_TEST${this.orders}` };
+  }
+
+  static paymentSignature(orderId: string, paymentId: string) {
+    return `valid-signature-${orderId}-${paymentId}`;
+  }
+
+  verifyPaymentSignature(input: { orderId: string; paymentId: string; signature: string }) {
+    return input.signature === FakePaymentGateway.paymentSignature(input.orderId, input.paymentId);
+  }
+
+  verifyWebhookSignature(_rawBody: Buffer, signature: string) {
+    return signature === 'valid-webhook-signature';
+  }
+}

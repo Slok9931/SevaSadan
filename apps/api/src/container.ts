@@ -11,10 +11,17 @@ import { createAuthService, type AuthService } from './modules/auth/auth.service
 import { GoogleIdTokenVerifier } from './modules/auth/google-verifier';
 import { createTokenService, type TokenService } from './modules/auth/token.service';
 import { MongoPremisesRepository, MongoRoomRepository } from './modules/premises/premises.mongo';
+import {
+  MongoCounterRepository,
+  MongoDonationRepository,
+} from './modules/donations/donation.mongo';
+import { createDonationService, type DonationService } from './modules/donations/donation.service';
+import { RazorpayGateway } from './modules/donations/razorpay.gateway';
 import { MongoBookingRepository, MongoInventoryRepository } from './modules/bookings/booking.mongo';
 import { createBookingService, type BookingService } from './modules/bookings/booking.service';
 import {
   createMaintenanceService,
+  donationTasks,
   noShowTask,
   purgeStaysTask,
   type MaintenanceService,
@@ -28,6 +35,7 @@ export interface Container {
   premises: PremisesService;
   bookings: BookingService;
   maintenance: MaintenanceService;
+  donations: DonationService;
 }
 
 export function assertSupportedVerification(config: AppConfig): void {
@@ -72,6 +80,24 @@ export function buildContainer(env: Env, config: AppConfig = appConfig): Contain
     webBaseUrl: env.WEB_BASE_URL.replace(/\/$/, ''),
   });
 
+  const donationRepository = new MongoDonationRepository();
+  const donations = createDonationService({
+    donations: donationRepository,
+    counters: new MongoCounterRepository(),
+    gateway:
+      env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET
+        ? new RazorpayGateway(
+            env.RAZORPAY_KEY_ID,
+            env.RAZORPAY_KEY_SECRET,
+            env.RAZORPAY_WEBHOOK_SECRET,
+          )
+        : null,
+    keyId: env.RAZORPAY_KEY_ID,
+    emailSender,
+    config: config.donation,
+    webBaseUrl: env.WEB_BASE_URL.replace(/\/$/, ''),
+  });
+
   const taskDeps = {
     bookings: bookingRepository,
     inventory: inventoryRepository,
@@ -79,7 +105,15 @@ export function buildContainer(env: Env, config: AppConfig = appConfig): Contain
     booking: config.booking,
     retention: config.retention,
   };
-  const maintenance = createMaintenanceService([noShowTask(taskDeps), purgeStaysTask(taskDeps)]);
+  const maintenance = createMaintenanceService([
+    noShowTask(taskDeps),
+    purgeStaysTask(taskDeps),
+    ...donationTasks({
+      donations: donationRepository,
+      donationService: donations,
+      retention: config.retention,
+    }),
+  ]);
 
-  return { tokens, auth, premises, bookings, maintenance };
+  return { tokens, auth, premises, bookings, maintenance, donations };
 }

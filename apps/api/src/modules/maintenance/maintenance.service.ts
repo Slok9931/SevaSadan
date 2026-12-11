@@ -3,6 +3,8 @@ import type { AppConfig } from '../../config/app-config.schema';
 import { logger } from '../../lib/logger';
 import type { BookingRepository, InventoryRepository } from '../bookings/booking.ports';
 import type { BookingService } from '../bookings/booking.service';
+import type { DonationRepository } from '../donations/donation.ports';
+import type { DonationService } from '../donations/donation.service';
 
 export interface MaintenanceTask {
   name: string;
@@ -101,4 +103,38 @@ export function startMaintenanceScheduler(
   };
   setTimeout(safeRun, 60_000).unref();
   setInterval(safeRun, intervalMs).unref();
+}
+
+interface DonationTaskDeps {
+  donations: DonationRepository;
+  donationService: DonationService;
+  retention: AppConfig['retention'];
+  now?: () => Date;
+}
+
+export function donationTasks({
+  donations,
+  donationService,
+  retention,
+  now = () => new Date(),
+}: DonationTaskDeps): MaintenanceTask[] {
+  const tasks: MaintenanceTask[] = [
+    // Finishes any receipt that was left without a number, for example by a restart mid-payment.
+    { name: 'number-pending-receipts', run: () => donationService.numberPendingReceipts() },
+    {
+      name: 'remove-abandoned-donations',
+      // A donation that was started but never paid within a week is dropped.
+      run: () => donations.deleteUnpaidBefore(new Date(now().getTime() - 7 * 24 * 3600 * 1000)),
+    },
+  ];
+  if (retention.deleteDonationsAfterRetention) {
+    tasks.push({
+      name: 'purge-old-donations',
+      run: () =>
+        donations.deletePaidBefore(
+          new Date(now().getTime() - 365 * retention.dataRetentionYears * 24 * 3600 * 1000),
+        ),
+    });
+  }
+  return tasks;
 }
