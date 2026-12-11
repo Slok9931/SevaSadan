@@ -108,5 +108,10 @@ export async function apiRequestVoid(path: string, options: RequestOptions = {})
   await execute(path, options);
 }
 
+/** Request that returns a file, for example the donations spreadsheet. */
+export async function apiRequestBlob(path: string, options: RequestOptions = {}): Promise<Blob> {
+  return (await execute(path, options)).blob();
+}
+
 export const apiGet = <TSchema extends z.ZodType>(path: string, schema: TSchema) =>
   apiRequest(path, schema);

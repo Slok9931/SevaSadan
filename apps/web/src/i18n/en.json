@@ -45,11 +45,6 @@
     "book": "Book a stay",
     "donate": "Donate"
   },
-  "comingSoon": {
-    "title": "This page is on its way",
-    "body": "We are building this part of the site. Please check back soon.",
-    "back": "Back to home"
-  },
   "notFound": {
     "title": "Page not found",
     "body": "The page you are looking for does not exist.",
@@ -73,7 +68,8 @@
   "common": {
     "loading": "Loading…",
     "tryAgain": "Please try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "backHome": "Back to home"
   },
   "auth": {
     "pilgrim": {
@@ -223,5 +219,55 @@
       "submit": "Register and place in rooms",
       "done": "{{name}} is checked in to room {{rooms}}."
     }
+  },
+  "donate": {
+    "title": "Donate",
+    "lead": "Your stay is free. If you wish to give, your donation supports the work of the Mandal. You will receive a receipt by email.",
+    "chooseAmount": "Choose an amount",
+    "amount": "Amount (₹)",
+    "name": "Your name",
+    "email": "Email address (for the receipt)",
+    "phone": "Mobile number (optional)",
+    "note": "Message (optional)",
+    "submit": "Donate ₹{{amount}}",
+    "starting": "Starting payment…",
+    "confirming": "Confirming your payment…",
+    "closed": "Online donations are not open yet. Please check back soon.",
+    "cancelled": "The payment was not completed. You have not been charged.",
+    "secure": "Payments are handled securely by Razorpay.",
+    "min": "The smallest donation is ₹{{amount}}."
+  },
+  "receipt": {
+    "title": "Donation receipt",
+    "number": "Receipt number",
+    "date": "Date",
+    "from": "Received from",
+    "amount": "Amount",
+    "paymentId": "Payment ID",
+    "note": "Message",
+    "thanks": "Thank you for your generous donation.",
+    "registration": "Registration no.",
+    "pan": "PAN",
+    "section80G": "Section 80G",
+    "preparing": "Your receipt is being prepared…",
+    "notFound": "We could not find this receipt."
+  },
+  "adminDonations": {
+    "title": "Donations",
+    "from": "From",
+    "to": "To",
+    "total": "Total received",
+    "count": "{{count}} donations",
+    "export": "Download spreadsheet",
+    "empty": "No donations in this period.",
+    "receipt": "Receipt",
+    "date": "Date",
+    "donor": "Donor",
+    "amount": "Amount"
+  },
+  "myDonations": {
+    "title": "My donations",
+    "empty": "You have not made any donations yet.",
+    "viewReceipt": "View receipt"
   }
 }
