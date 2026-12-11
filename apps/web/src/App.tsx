@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { AdminLayout } from '@/pages/admin/AdminLayout';
 import { AdminPremisesPage } from '@/pages/admin/AdminPremisesPage';
+import { DeskPage } from '@/pages/desk/DeskPage';
 import { PremisesEditPage } from '@/pages/admin/PremisesEditPage';
 import { RequireSignIn } from '@/components/auth/RequireSignIn';
 import { BookPage } from '@/pages/BookPage';
@@ -38,6 +39,7 @@ export function App() {
         <Route path="donate" element={<ComingSoonPage titleKey="nav.donate" />} />
         <Route path="login" element={<PilgrimLoginPage />} />
         <Route path="staff" element={<StaffLoginPage />} />
+        <Route path="desk" element={<DeskPage />} />
         <Route path="admin" element={<AdminLayout />}>
           <Route index element={<Navigate to="premises" replace />} />
           <Route path="premises" element={<AdminPremisesPage />} />

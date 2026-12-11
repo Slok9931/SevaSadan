@@ -52,6 +52,14 @@ export function Header() {
             ) : null}
             {user && isStaffRole(user.role) ? (
               <NavLink
+                to="/desk"
+                className="rounded-md px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-surface"
+              >
+                {t('nav.desk')}
+              </NavLink>
+            ) : null}
+            {user && isStaffRole(user.role) ? (
+              <NavLink
                 to="/admin"
                 className="rounded-md px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-surface"
               >
