@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { isValidDateString } from '../utils/dates';
-import { aadhaarNumberSchema, objectIdSchema } from './common';
+import { aadhaarNumberSchema, indianPhoneSchema, objectIdSchema } from './common';
 
 export const BOOKING_STATUSES = [
   'CONFIRMED',
@@ -44,7 +44,7 @@ export type BookingValues = z.output<typeof bookingInputSchema>;
 export const walkInInputSchema = z.object({
   premisesId: objectIdSchema,
   name: z.string().trim().min(2, 'Enter the name').max(80),
-  phone: z.string().trim().min(10, 'Enter a phone number').max(20),
+  phone: indianPhoneSchema,
   ...headcount,
   nights: z.coerce.number().int().min(1).max(30).default(1),
   roomIds: z.array(objectIdSchema).min(1, 'Choose at least one room'),

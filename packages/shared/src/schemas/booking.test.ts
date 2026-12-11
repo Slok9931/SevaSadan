@@ -50,7 +50,7 @@ describe('walkInInputSchema', () => {
       adults: 3,
       roomIds: [id],
     });
-    expect(parsed).toMatchObject({ nights: 1, children: 0 });
+    expect(parsed).toMatchObject({ nights: 1, children: 0, phone: '+919876543210' });
     expect(walkInInputSchema.safeParse({ ...parsed, roomIds: [] }).success).toBe(false);
   });
 });

@@ -6,6 +6,14 @@ import {
 import { z } from 'zod';
 import {
   authSessionResponseSchema,
+  availabilityQuerySchema,
+  availabilityResponseSchema,
+  bookingInputSchema,
+  bookingListResponseSchema,
+  bookingResponseSchema,
+  checkInInputSchema,
+  passResponseSchema,
+  walkInInputSchema,
   BRAND,
   codeSentResponseSchema,
   googleLoginInputSchema,
@@ -238,6 +246,130 @@ registry.registerPath({
     ...errorResponses,
   },
 });
+
+const bookingIdParam = z.object({ id: z.string().length(24) });
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/v1/availability',
+  tags: ['Bookings'],
+  summary: 'Free space per night for a stay',
+  request: { query: availabilityQuerySchema },
+  responses: { 200: ok('Availability', availabilityResponseSchema) },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/v1/passes/{reference}',
+  tags: ['Bookings'],
+  summary: 'The pass for a booking. Needs the secret code from the email as ?code=',
+  request: { params: z.object({ reference: z.string() }), query: z.object({ code: z.string() }) },
+  responses: {
+    200: ok('Pass', passResponseSchema),
+    404: { description: 'Wrong reference or code' },
+  },
+});
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/v1/bookings',
+  tags: ['Bookings'],
+  summary: 'Pre-book a stay. Confirmed instantly when there is space.',
+  security: secured,
+  request: { body: body(bookingInputSchema) },
+  responses: {
+    201: ok('Confirmed', bookingResponseSchema),
+    409: { description: 'No space for this group' },
+    ...errorResponses,
+  },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/v1/bookings/mine',
+  tags: ['Bookings'],
+  summary: "The signed-in pilgrim's bookings",
+  security: secured,
+  responses: {
+    200: ok('Bookings', bookingListResponseSchema),
+    401: { description: 'Not signed in' },
+  },
+});
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/v1/bookings/{id}/cancel',
+  tags: ['Bookings'],
+  summary: 'Cancel your own booking before check-in',
+  security: secured,
+  request: { params: bookingIdParam },
+  responses: {
+    200: ok('Cancelled', bookingResponseSchema),
+    409: { description: 'Cannot be cancelled' },
+    ...errorResponses,
+  },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/v1/admin/bookings',
+  tags: ['Reception'],
+  summary: 'Search bookings by premises, status, arrival date, reference, phone or name',
+  security: secured,
+  responses: { 200: ok('Bookings', bookingListResponseSchema), ...errorResponses },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/v1/admin/bookings/lookup',
+  tags: ['Reception'],
+  summary: 'Find a booking from a scanned or typed code',
+  security: secured,
+  request: { query: z.object({ code: z.string() }) },
+  responses: {
+    200: ok('Booking', bookingResponseSchema),
+    404: { description: 'Not found' },
+    ...errorResponses,
+  },
+});
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/v1/admin/bookings/walk-in',
+  tags: ['Reception'],
+  summary: 'Register a guest who arrives without a booking and place them in rooms',
+  security: secured,
+  request: { body: body(walkInInputSchema) },
+  responses: {
+    201: ok('Checked in', bookingResponseSchema),
+    409: { description: 'No space or room taken' },
+    ...errorResponses,
+  },
+});
+
+for (const [action, summary] of [
+  ['check-in', 'Place a confirmed booking in rooms'],
+  ['check-out', 'Check out and free the rooms and any unused nights'],
+  ['cancel', 'Cancel a booking (permission booking:manage)'],
+  ['no-show', 'Mark a confirmed booking as a no-show and free its nights'],
+] as const) {
+  registry.registerPath({
+    method: 'post',
+    path: `/api/v1/admin/bookings/{id}/${action}`,
+    tags: ['Reception'],
+    summary,
+    security: secured,
+    request:
+      action === 'check-in'
+        ? { params: bookingIdParam, body: body(checkInInputSchema) }
+        : { params: bookingIdParam },
+    responses: {
+      200: ok('Updated booking', bookingResponseSchema),
+      409: { description: 'Not allowed in the current state' },
+      ...errorResponses,
+    },
+  });
+}
 
 export function buildOpenApiDocument() {
   return new OpenApiGeneratorV3(registry.definitions).generateDocument({

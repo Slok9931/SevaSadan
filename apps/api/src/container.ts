@@ -11,6 +11,8 @@ import { createAuthService, type AuthService } from './modules/auth/auth.service
 import { GoogleIdTokenVerifier } from './modules/auth/google-verifier';
 import { createTokenService, type TokenService } from './modules/auth/token.service';
 import { MongoPremisesRepository, MongoRoomRepository } from './modules/premises/premises.mongo';
+import { MongoBookingRepository, MongoInventoryRepository } from './modules/bookings/booking.mongo';
+import { createBookingService, type BookingService } from './modules/bookings/booking.service';
 import { createPremisesService, type PremisesService } from './modules/premises/premises.service';
 
 /** Everything the routes need, assembled in one place so tests can swap in fakes. */
@@ -18,6 +20,7 @@ export interface Container {
   tokens: TokenService;
   auth: AuthService;
   premises: PremisesService;
+  bookings: BookingService;
 }
 
 export function assertSupportedVerification(config: AppConfig): void {
@@ -33,20 +36,32 @@ export function buildContainer(env: Env, config: AppConfig = appConfig): Contain
   assertSupportedVerification(config);
 
   const tokens = createTokenService(env.JWT_ACCESS_SECRET);
+  const users = new MongoUserRepository();
+  const emailSender = createEmailSender(env);
+  const premisesRepository = new MongoPremisesRepository();
+  const roomRepository = new MongoRoomRepository();
   const auth = createAuthService({
-    users: new MongoUserRepository(),
+    users,
     refreshTokens: new MongoRefreshTokenRepository(),
     codes: new MongoCodeRepository(),
     tokens,
-    emailSender: createEmailSender(env),
+    emailSender,
     google: env.GOOGLE_CLIENT_ID ? new GoogleIdTokenVerifier(env.GOOGLE_CLIENT_ID) : null,
     staffEmails: config.staffEmails,
     otpSecret: env.OTP_SECRET,
   });
-  const premises = createPremisesService({
-    premises: new MongoPremisesRepository(),
-    rooms: new MongoRoomRepository(),
+  const premises = createPremisesService({ premises: premisesRepository, rooms: roomRepository });
+  const bookings = createBookingService({
+    bookings: new MongoBookingRepository(),
+    inventory: new MongoInventoryRepository(),
+    premises: premisesRepository,
+    rooms: roomRepository,
+    users,
+    emailSender,
+    limits: config.booking,
+    idHashSecret: env.ID_HASH_SECRET,
+    webBaseUrl: env.WEB_BASE_URL.replace(/\/$/, ''),
   });
 
-  return { tokens, auth, premises };
+  return { tokens, auth, premises, bookings };
 }

@@ -6,6 +6,11 @@ import { pinoHttp } from 'pino-http';
 import * as Sentry from '@sentry/node';
 import swaggerUi from 'swagger-ui-express';
 import { getEnv } from './config/env';
+import {
+  createAdminBookingRouter,
+  createPilgrimBookingRouter,
+  createPublicBookingRouter,
+} from './modules/bookings/booking.routes';
 import type { Container } from './container';
 import { createAuthMiddleware } from './middleware/authenticate';
 import { createAuthRouter } from './modules/auth/auth.routes';
@@ -69,7 +74,10 @@ export function createApp(container: Container): Express {
     }),
   );
   app.use('/api/v1', createPublicPremisesRouter(container.premises));
+  app.use('/api/v1', createPublicBookingRouter(container.bookings));
+  app.use('/api/v1', createPilgrimBookingRouter(container.bookings, authMiddleware));
   app.use('/api/v1/admin', createAdminPremisesRouter(container.premises, authMiddleware));
+  app.use('/api/v1/admin', createAdminBookingRouter(container.bookings, authMiddleware));
 
   app.use(notFoundHandler);
   Sentry.setupExpressErrorHandler(app);
