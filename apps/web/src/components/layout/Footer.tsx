@@ -10,7 +10,7 @@ export function Footer() {
   const contact = config?.contact;
 
   return (
-    <footer className="bg-footer text-footer-foreground">
+    <footer className="bg-footer text-footer-foreground print:hidden">
       <div className="mx-auto grid max-w-container gap-6 px-4 py-10 md:grid-cols-[1fr_auto] md:items-end">
         <div>
           <p lang="hi" className="font-display text-2xl font-bold text-primary-foreground">

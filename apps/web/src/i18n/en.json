@@ -6,7 +6,8 @@
     "staffLogin": "Staff sign in",
     "signIn": "Sign in",
     "signOut": "Sign out",
-    "admin": "Admin"
+    "admin": "Admin",
+    "myBookings": "My bookings"
   },
   "language": {
     "label": "Language",
@@ -61,7 +62,12 @@
   "status": {
     "connecting": "Connecting to the server…",
     "online": "Server connected",
-    "offline": "Server unavailable. Trying again…"
+    "offline": "Server unavailable. Trying again…",
+    "CONFIRMED": "Confirmed",
+    "CHECKED_IN": "Checked in",
+    "CHECKED_OUT": "Checked out",
+    "CANCELLED": "Cancelled",
+    "NO_SHOW": "Did not arrive"
   },
   "common": {
     "loading": "Loading…",
@@ -141,5 +147,43 @@
       "OUT_OF_SERVICE": "Out of service"
     },
     "readOnly": "You can view rooms but not change them."
+  },
+  "people": "{{count}} people",
+  "book": {
+    "title": "Book a stay",
+    "lead": "Your stay is free. Choose the place and the dates. You are confirmed instantly when there is space.",
+    "premises": "Place",
+    "arrival": "Arrival date",
+    "departure": "Departure date",
+    "adults": "Adults",
+    "children": "Children",
+    "aadhaar": "Aadhaar number (optional)",
+    "aadhaarNote": "Optional. We only check that the number is correctly formed. It is not verified with any authority, and only the last 4 digits are kept.",
+    "submit": "Confirm booking",
+    "submitting": "Booking…",
+    "checking": "Checking space…",
+    "space": "There is space for up to {{count}} people on all these nights.",
+    "full": "There is no space on these dates. Please try other dates.",
+    "tooMany": "This group is larger than the space left ({{count}}). Reduce the group or change the dates.",
+    "noPremises": "No places are open for booking yet."
+  },
+  "myBookings": {
+    "title": "My bookings",
+    "empty": "You have no bookings yet.",
+    "viewPass": "View pass",
+    "cancel": "Cancel booking",
+    "confirmCancel": "Cancel booking {{reference}}?"
+  },
+  "pass": {
+    "title": "Your pass",
+    "show": "Show this QR code at the reception.",
+    "reference": "Reference",
+    "place": "Place",
+    "arrival": "Arrival",
+    "departure": "Departure",
+    "guests": "Guests",
+    "rooms": "Room",
+    "notFound": "We could not find this pass. Please check the link in your email.",
+    "print": "Print or save"
   }
 }

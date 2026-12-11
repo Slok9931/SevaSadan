@@ -20,7 +20,7 @@ export function Header() {
   const status = useAuthStore((state) => state.status);
 
   return (
-    <header className="border-b border-border bg-background">
+    <header className="border-b border-border bg-background print:hidden">
       <div className="mx-auto flex max-w-container flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3">
         <Brand />
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -42,6 +42,14 @@ export function Header() {
                 {t(key)}
               </NavLink>
             ))}
+            {user ? (
+              <NavLink
+                to="/my-bookings"
+                className="rounded-md px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-surface"
+              >
+                {t('nav.myBookings')}
+              </NavLink>
+            ) : null}
             {user && isStaffRole(user.role) ? (
               <NavLink
                 to="/admin"
