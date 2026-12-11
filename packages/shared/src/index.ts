@@ -8,3 +8,4 @@ export * from './schemas/auth';
 export * from './schemas/premises';
 export * from './utils/dates';
 export * from './schemas/booking';
+export * from './schemas/donation';

@@ -11,6 +11,12 @@ export const publicConfigResponseSchema = z.object({
       helplineNumber: z.string(),
       supportEmail: z.string(),
     }),
+    donation: z.object({
+      /** False until the payment keys have been added on the server. */
+      enabled: z.boolean(),
+      minimumAmountInr: z.number(),
+      suggestedAmountsInr: z.array(z.number()),
+    }),
   }),
 });
 export type PublicConfigResponse = z.infer<typeof publicConfigResponseSchema>;
