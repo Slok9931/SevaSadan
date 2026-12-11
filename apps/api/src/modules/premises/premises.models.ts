@@ -23,6 +23,7 @@ const roomSchema = new Schema(
     floor: { type: Number, default: null },
     status: { type: String, enum: ROOM_STATUSES, default: 'AVAILABLE' },
     notes: { type: String, default: null },
+    occupiedByBookingId: { type: String, default: null },
   },
   { timestamps: true },
 );

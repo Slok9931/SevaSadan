@@ -48,6 +48,9 @@ export function createPremisesService(deps: {
     },
 
     async deleteRoom(premisesId: string, roomId: string) {
+      const room = (await deps.rooms.listByPremises(premisesId)).find((item) => item.id === roomId);
+      if (room?.occupiedByBookingId)
+        throw errors.conflict('This room is in use. Check the guests out first');
       if (!(await deps.rooms.delete(premisesId, roomId))) throw errors.notFound('Room');
     },
   };

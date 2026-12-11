@@ -26,6 +26,7 @@ function toRoom(doc: InstanceType<typeof RoomModel>): Room {
     floor: doc.floor ?? undefined,
     status: doc.status,
     notes: doc.notes ?? undefined,
+    occupiedByBookingId: doc.occupiedByBookingId ?? undefined,
     createdAt: doc.createdAt.toISOString(),
     updatedAt: doc.updatedAt.toISOString(),
   };
@@ -108,5 +109,26 @@ export class MongoRoomRepository implements RoomRepository {
     if (!isValidObjectId(roomId)) return false;
     const result = await RoomModel.deleteOne({ _id: roomId, premisesId });
     return result.deletedCount === 1;
+  }
+
+  async claim(premisesId: string, roomIds: string[], bookingId: string) {
+    const result = await RoomModel.updateMany(
+      { _id: { $in: roomIds }, premisesId, occupiedByBookingId: null },
+      { $set: { occupiedByBookingId: bookingId } },
+    );
+    if (result.modifiedCount === roomIds.length) return true;
+    // Some room was taken: hand back the ones just claimed so nothing stays half-assigned.
+    await RoomModel.updateMany(
+      { _id: { $in: roomIds }, occupiedByBookingId: bookingId },
+      { $set: { occupiedByBookingId: null } },
+    );
+    return false;
+  }
+
+  async releaseByBooking(bookingId: string) {
+    await RoomModel.updateMany(
+      { occupiedByBookingId: bookingId },
+      { $set: { occupiedByBookingId: null } },
+    );
   }
 }
