@@ -4,6 +4,11 @@ import type { Container } from '../src/container';
 import { createAuthService } from '../src/modules/auth/auth.service';
 import { createTokenService } from '../src/modules/auth/token.service';
 import { createBookingService } from '../src/modules/bookings/booking.service';
+import {
+  createMaintenanceService,
+  noShowTask,
+  purgeStaysTask,
+} from '../src/modules/maintenance/maintenance.service';
 import { createPremisesService } from '../src/modules/premises/premises.service';
 import {
   FakeBookingRepository,
@@ -85,7 +90,16 @@ export function buildTestApp(options: { now?: Date } = {}) {
     generateReference: () => `SS-TEST${String((counter += 1)).padStart(2, '0')}`,
     generatePassCode: () => `CODE${String(counter).padStart(6, '0')}`,
   });
-  const container: Container = { tokens, auth, premises, bookings };
+  const taskDeps = {
+    bookings: bookingRepository,
+    inventory,
+    bookingService: bookings,
+    booking: TEST_BOOKING_LIMITS,
+    retention: { dataRetentionYears: 2 },
+    now,
+  };
+  const maintenance = createMaintenanceService([noShowTask(taskDeps), purgeStaysTask(taskDeps)]);
+  const container: Container = { tokens, auth, premises, bookings, maintenance };
 
   return {
     app: createApp(container),
@@ -95,6 +109,7 @@ export function buildTestApp(options: { now?: Date } = {}) {
     bookingRepository,
     inventory,
     bookings,
+    maintenance,
     setNow: (date: Date) => {
       clock = date;
     },

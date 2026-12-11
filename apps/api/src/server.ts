@@ -1,6 +1,7 @@
 import './instrument';
 import { createApp } from './app';
 import { buildContainer } from './container';
+import { startMaintenanceScheduler } from './modules/maintenance/maintenance.service';
 import { getEnv } from './config/env';
 import { connectDb, disconnectDb } from './lib/db';
 import { logger } from './lib/logger';
@@ -8,7 +9,8 @@ import { startSelfPing } from './lib/self-ping';
 
 async function main(): Promise<void> {
   const env = getEnv();
-  const app = createApp(buildContainer(env));
+  const container = buildContainer(env);
+  const app = createApp(container);
 
   // Listen first so the hosting platform sees the port open while the database connects.
   const server = app.listen(env.PORT, () => {
@@ -17,6 +19,7 @@ async function main(): Promise<void> {
 
   await connectDb(env.MONGODB_URI);
 
+  startMaintenanceScheduler(() => container.maintenance.run());
   if (env.NODE_ENV === 'production') {
     startSelfPing(env.RENDER_EXTERNAL_URL ?? env.PUBLIC_API_URL);
   }

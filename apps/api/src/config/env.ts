@@ -30,6 +30,7 @@ const envSchema = z
     OTP_SECRET: z.string().min(32, 'must be at least 32 characters'),
     ID_HASH_SECRET: z.string().min(32, 'must be at least 32 characters'),
     WEB_BASE_URL: z.string().url().default('http://localhost:5173'),
+    MAINTENANCE_TOKEN: z.preprocess(emptyToUndefined, z.string().min(24).optional()),
     GOOGLE_CLIENT_ID: optionalString,
     EMAIL_PROVIDER: z.enum(['console', 'brevo', 'resend']).default('console'),
     EMAIL_FROM_ADDRESS: z.string().email().default('no-reply@example.com'),

@@ -13,6 +13,12 @@ import { createTokenService, type TokenService } from './modules/auth/token.serv
 import { MongoPremisesRepository, MongoRoomRepository } from './modules/premises/premises.mongo';
 import { MongoBookingRepository, MongoInventoryRepository } from './modules/bookings/booking.mongo';
 import { createBookingService, type BookingService } from './modules/bookings/booking.service';
+import {
+  createMaintenanceService,
+  noShowTask,
+  purgeStaysTask,
+  type MaintenanceService,
+} from './modules/maintenance/maintenance.service';
 import { createPremisesService, type PremisesService } from './modules/premises/premises.service';
 
 /** Everything the routes need, assembled in one place so tests can swap in fakes. */
@@ -21,6 +27,7 @@ export interface Container {
   auth: AuthService;
   premises: PremisesService;
   bookings: BookingService;
+  maintenance: MaintenanceService;
 }
 
 export function assertSupportedVerification(config: AppConfig): void {
@@ -51,9 +58,11 @@ export function buildContainer(env: Env, config: AppConfig = appConfig): Contain
     otpSecret: env.OTP_SECRET,
   });
   const premises = createPremisesService({ premises: premisesRepository, rooms: roomRepository });
+  const bookingRepository = new MongoBookingRepository();
+  const inventoryRepository = new MongoInventoryRepository();
   const bookings = createBookingService({
-    bookings: new MongoBookingRepository(),
-    inventory: new MongoInventoryRepository(),
+    bookings: bookingRepository,
+    inventory: inventoryRepository,
     premises: premisesRepository,
     rooms: roomRepository,
     users,
@@ -63,5 +72,14 @@ export function buildContainer(env: Env, config: AppConfig = appConfig): Contain
     webBaseUrl: env.WEB_BASE_URL.replace(/\/$/, ''),
   });
 
-  return { tokens, auth, premises, bookings };
+  const taskDeps = {
+    bookings: bookingRepository,
+    inventory: inventoryRepository,
+    bookingService: bookings,
+    booking: config.booking,
+    retention: config.retention,
+  };
+  const maintenance = createMaintenanceService([noShowTask(taskDeps), purgeStaysTask(taskDeps)]);
+
+  return { tokens, auth, premises, bookings, maintenance };
 }
