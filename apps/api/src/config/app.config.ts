@@ -34,6 +34,13 @@ const rawConfig = {
     // 'email' is the only option for now. 'sms' and 'whatsapp' come with a provider later.
     phoneCodeDelivery: 'email',
   },
+  booking: {
+    maxNights: 7,
+    maxAdvanceDays: 120,
+    maxPeoplePerBooking: 30,
+    maxUpcomingBookingsPerPilgrim: 3,
+    noShowAfterDays: 1,
+  },
   retention: {
     dataRetentionYears: 2,
   },

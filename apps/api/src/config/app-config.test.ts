@@ -12,6 +12,13 @@ describe('app config', () => {
       staffEmails: { SUPER_ADMIN: [' Owner@Example.com '], TRUST_ADMIN: [], RECEPTIONIST: [] },
       contact: { whatsappBusinessNumber: '+919876543210', helplineNumber: '', supportEmail: '' },
       verification: { phoneCodeDelivery: 'email' },
+      booking: {
+        maxNights: 7,
+        maxAdvanceDays: 120,
+        maxPeoplePerBooking: 30,
+        maxUpcomingBookingsPerPilgrim: 3,
+        noShowAfterDays: 1,
+      },
       retention: { dataRetentionYears: 2 },
     });
     expect(valid.staffEmails.SUPER_ADMIN).toEqual(['owner@example.com']);
@@ -20,6 +27,13 @@ describe('app config', () => {
       staffEmails: { SUPER_ADMIN: ['not-an-email'], TRUST_ADMIN: [], RECEPTIONIST: [] },
       contact: { whatsappBusinessNumber: '98765', helplineNumber: '', supportEmail: '' },
       verification: { phoneCodeDelivery: 'email' },
+      booking: {
+        maxNights: 7,
+        maxAdvanceDays: 120,
+        maxPeoplePerBooking: 30,
+        maxUpcomingBookingsPerPilgrim: 3,
+        noShowAfterDays: 1,
+      },
       retention: { dataRetentionYears: 2 },
     });
     expect(typo.success).toBe(false);

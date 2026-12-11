@@ -6,6 +6,7 @@ const base = {
   MONGODB_URI: 'mongodb://localhost/test',
   JWT_ACCESS_SECRET: secret,
   OTP_SECRET: secret,
+  ID_HASH_SECRET: secret,
 };
 
 describe('parseEnv', () => {
