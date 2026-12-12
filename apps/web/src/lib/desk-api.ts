@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   bookingListResponseSchema,
   bookingResponseSchema,
+  deskSummaryResponseSchema,
   type WalkInValues,
 } from '@sevasadan/shared';
 import { apiRequest } from './api';
@@ -35,6 +36,20 @@ export function useDeskBookings(filter: DeskFilter, enabled = true) {
         await apiRequest(`/admin/bookings?${params}`, bookingListResponseSchema, { auth: true })
       ).data;
     },
+  });
+}
+
+export function useDeskSummary(premisesId: string) {
+  return useQuery({
+    queryKey: ['desk', 'summary', premisesId],
+    enabled: Boolean(premisesId),
+    refetchInterval: REFRESH_MS,
+    queryFn: async () =>
+      (
+        await apiRequest(`/admin/summary?premisesId=${premisesId}`, deskSummaryResponseSchema, {
+          auth: true,
+        })
+      ).data,
   });
 }
 

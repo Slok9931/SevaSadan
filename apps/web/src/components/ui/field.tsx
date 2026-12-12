@@ -5,7 +5,9 @@ import {
   type ReactNode,
   type SelectHTMLAttributes,
 } from 'react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/cn';
+import { localizeValidation } from '@/lib/validation';
 
 const controlStyles =
   'h-11 w-full rounded-md border border-border bg-background px-3 text-base text-foreground placeholder:text-muted-foreground aria-[invalid=true]:border-danger disabled:opacity-60';
@@ -23,7 +25,9 @@ interface FieldProps {
 }
 
 /** Label, control, hint and error message, wired together for screen readers. */
-export function Field({ label, error, hint, className, children }: FieldProps) {
+export function Field({ label, error: rawError, hint, className, children }: FieldProps) {
+  const { t } = useTranslation();
+  const error = localizeValidation(rawError, t);
   const id = useId();
   const messageId = error || hint ? `${id}-message` : undefined;
 

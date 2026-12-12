@@ -218,6 +218,15 @@
       "nights": "Nights",
       "submit": "Register and place in rooms",
       "done": "{{name}} is checked in to room {{rooms}}."
+    },
+    "summary": {
+      "arriving": "Arriving today",
+      "inHouse": "Staying now",
+      "bookings": "{{count}} bookings",
+      "people": "{{count}} people",
+      "week": "The next 7 nights",
+      "nightLine": "{{booked}} booked · {{remaining}} free",
+      "capacity": "Space for {{count}} people"
     }
   },
   "donate": {
@@ -269,5 +278,33 @@
     "title": "My donations",
     "empty": "You have not made any donations yet.",
     "viewReceipt": "View receipt"
+  },
+  "validation": {
+    "required": "Please fill in this field.",
+    "invalid": "This is not valid.",
+    "email": "Enter a valid email address.",
+    "tooShort_one": "Enter at least {{count}} character.",
+    "tooShort_other": "Enter at least {{count}} characters.",
+    "tooLong": "Enter at most {{count}} characters.",
+    "tooSmall": "Enter a number of {{count}} or more.",
+    "tooBig": "Enter a number of {{count}} or less.",
+    "messages": {
+      "name": "Enter the name.",
+      "phone": "Enter a valid 10-digit Indian mobile number.",
+      "aadhaar": "Enter a valid 12-digit Aadhaar number.",
+      "date": "Enter a valid date.",
+      "departureAfterArrival": "The departure date must be after the arrival date.",
+      "adultNeeded": "At least one adult is needed.",
+      "roomNeeded": "Choose at least one room.",
+      "wholeRupees": "Enter a whole number of rupees.",
+      "sixDigitCode": "Enter the 6-digit code."
+    }
+  },
+  "audit": {
+    "title": "Activity log",
+    "empty": "Nothing has been recorded yet.",
+    "when": "When",
+    "who": "Who",
+    "what": "What"
   }
 }
