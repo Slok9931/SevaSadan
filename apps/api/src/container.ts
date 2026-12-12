@@ -1,4 +1,6 @@
 import type { Env } from './config/env';
+import { MongoAuditRepository } from './modules/audit/audit.mongo';
+import { createAuditService, type AuditService } from './modules/audit/audit.service';
 import { appConfig } from './config/app.config';
 import type { AppConfig } from './config/app-config.schema';
 import { createEmailSender } from './lib/email/create-email-sender';
@@ -36,6 +38,7 @@ export interface Container {
   bookings: BookingService;
   maintenance: MaintenanceService;
   donations: DonationService;
+  audit: AuditService;
 }
 
 export function assertSupportedVerification(config: AppConfig): void {
@@ -115,5 +118,7 @@ export function buildContainer(env: Env, config: AppConfig = appConfig): Contain
     }),
   ]);
 
-  return { tokens, auth, premises, bookings, maintenance, donations };
+  const audit = createAuditService({ audit: new MongoAuditRepository(), users });
+
+  return { tokens, auth, premises, bookings, maintenance, donations, audit };
 }

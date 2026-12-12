@@ -8,6 +8,7 @@ import {
 import { z } from 'zod';
 import { errors } from '../../lib/errors';
 import type { AuthMiddleware } from '../../middleware/authenticate';
+import type { AuditService } from '../audit/audit.service';
 import type { DonationService } from './donation.service';
 
 const donateLimiter = rateLimit({
@@ -53,7 +54,11 @@ export function createPublicDonationRouter(service: DonationService, auth: AuthM
 }
 
 /** Trust staff: the donation list and the spreadsheet download. Mounted under /admin. */
-export function createAdminDonationRouter(service: DonationService, auth: AuthMiddleware): Router {
+export function createAdminDonationRouter(
+  service: DonationService,
+  auth: AuthMiddleware,
+  audit: AuditService,
+): Router {
   const { authenticate, requirePermission } = auth;
   const router = Router();
 
@@ -72,6 +77,11 @@ export function createAdminDonationRouter(service: DonationService, auth: AuthMi
     requirePermission('donation:export'),
     async (req, res) => {
       const { from, to } = donationListQuerySchema.parse(req.query);
+      await audit.record(req.auth!, {
+        action: 'donations.export',
+        entityType: 'donation',
+        summary: `Downloaded the donations spreadsheet (${from ?? 'start'} to ${to ?? 'today'})`,
+      });
       res
         .type('text/csv; charset=utf-8')
         .set('Content-Disposition', 'attachment; filename="donations.csv"')

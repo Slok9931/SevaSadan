@@ -539,3 +539,18 @@ export class FakePaymentGateway implements PaymentGateway {
     return signature === 'valid-webhook-signature';
   }
 }
+
+// ---------- audit ----------
+import type { AuditEntry, AuditRepository, NewAuditEntry } from '../src/modules/audit/audit.ports';
+
+export class FakeAuditRepository implements AuditRepository {
+  readonly entries: AuditEntry[] = [];
+
+  async add(entry: NewAuditEntry) {
+    this.entries.unshift({ ...entry, id: objectId(), at: new Date().toISOString() });
+  }
+
+  async list(limit: number) {
+    return this.entries.slice(0, limit);
+  }
+}

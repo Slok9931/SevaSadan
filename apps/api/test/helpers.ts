@@ -3,6 +3,7 @@ import { createApp } from '../src/app';
 import type { Container } from '../src/container';
 import { createAuthService } from '../src/modules/auth/auth.service';
 import { createTokenService } from '../src/modules/auth/token.service';
+import { createAuditService } from '../src/modules/audit/audit.service';
 import { createDonationService } from '../src/modules/donations/donation.service';
 import { createBookingService } from '../src/modules/bookings/booking.service';
 import {
@@ -12,6 +13,7 @@ import {
 } from '../src/modules/maintenance/maintenance.service';
 import { createPremisesService } from '../src/modules/premises/premises.service';
 import {
+  FakeAuditRepository,
   FakeBookingRepository,
   FakeCodeRepository,
   FakeCounterRepository,
@@ -128,7 +130,9 @@ export function buildTestApp(options: { now?: Date; donationsEnabled?: boolean }
     now,
   };
   const maintenance = createMaintenanceService([noShowTask(taskDeps), purgeStaysTask(taskDeps)]);
-  const container: Container = { tokens, auth, premises, bookings, maintenance, donations };
+  const auditRepository = new FakeAuditRepository();
+  const audit = createAuditService({ audit: auditRepository, users });
+  const container: Container = { tokens, auth, premises, bookings, maintenance, donations, audit };
 
   return {
     app: createApp(container),
@@ -140,6 +144,7 @@ export function buildTestApp(options: { now?: Date; donationsEnabled?: boolean }
     bookings,
     maintenance,
     donations,
+    auditRepository,
     donationRepository,
     gateway,
     setNow: (date: Date) => {
@@ -173,6 +178,16 @@ export function buildTestApp(options: { now?: Date; donationsEnabled?: boolean }
       const user = await users.upsertPilgrim({ email, name, phone: '+919876543210' });
       const header = `Bearer ${await tokens.signAccessToken({ userId: user.id, role: 'PILGRIM' })}`;
       return { user, header };
+    },
+    /** A staff account that exists in the user store (so audit entries can show their name). */
+    async staffUser(role: 'RECEPTIONIST' | 'TRUST_ADMIN' | 'SUPER_ADMIN', name: string) {
+      const user = await users.upsertStaff({
+        email: `${role.toLowerCase()}@example.com`,
+        name,
+        googleSub: `google-${role}`,
+        role,
+      });
+      return `Bearer ${await tokens.signAccessToken({ userId: user.id, role })}`;
     },
     /** An Authorization header for a staff member with the given role. */
     async staff(role: 'RECEPTIONIST' | 'TRUST_ADMIN' | 'SUPER_ADMIN') {

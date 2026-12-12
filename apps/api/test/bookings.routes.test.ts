@@ -196,3 +196,43 @@ describe('the reception desk', () => {
       .expect(403);
   });
 });
+
+describe('the desk summary', () => {
+  it('counts arrivals, guests in house and the coming nights', async () => {
+    const { user } = await ctx.pilgrim();
+    const book = (adults: number) =>
+      ctx.bookings.create(user.id, {
+        premisesId,
+        arrivalDate: '2026-12-10',
+        departureDate: '2026-12-12',
+        adults,
+        children: 0,
+      } as never);
+    const arriving = await book(1);
+    const staying = await book(2);
+    await ctx.bookings.checkIn(staying.id, [roomId]);
+    const desk = await ctx.staff('RECEPTIONIST');
+
+    const response = await request(ctx.app)
+      .get('/api/v1/admin/summary')
+      .query({ premisesId })
+      .set('Authorization', desk)
+      .expect(200);
+    expect(response.body.data).toMatchObject({
+      capacity: 4,
+      arrivingToday: { bookings: 1, people: 1 },
+      inHouse: { bookings: 1, people: 2 },
+    });
+    expect(response.body.data.nights).toHaveLength(7);
+    expect(response.body.data.nights[0]).toEqual({ date: '2026-12-10', booked: 3, remaining: 1 });
+    expect(response.body.data.nights[2]).toEqual({ date: '2026-12-12', booked: 0, remaining: 4 });
+    expect(arriving.status).toBe('CONFIRMED');
+
+    await request(ctx.app).get('/api/v1/admin/summary').query({ premisesId }).expect(401);
+    await request(ctx.app)
+      .get('/api/v1/admin/summary')
+      .query({ premisesId: 'a'.repeat(24) })
+      .set('Authorization', desk)
+      .expect(404);
+  });
+});

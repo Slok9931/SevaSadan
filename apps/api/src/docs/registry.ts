@@ -6,6 +6,7 @@ import {
 import { z } from 'zod';
 import {
   authSessionResponseSchema,
+  deskSummaryResponseSchema,
   donationInputSchema,
   donationListQuerySchema,
   donationListResponseSchema,
@@ -450,6 +451,25 @@ registry.registerPath({
   tags: ['Donations'],
   summary: 'Razorpay webhook. The X-Razorpay-Signature header is checked against the raw body.',
   responses: { 200: { description: 'Accepted' }, 400: { description: 'Invalid signature' } },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/v1/admin/summary',
+  tags: ['Reception'],
+  summary: 'Arrivals today, guests in house and the next seven nights',
+  security: secured,
+  request: { query: z.object({ premisesId: z.string().length(24) }) },
+  responses: { 200: ok('Summary', deskSummaryResponseSchema), ...errorResponses },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/v1/admin/audit',
+  tags: ['Admin'],
+  summary: 'Who changed what, newest first (permission audit:view)',
+  security: secured,
+  responses: { 200: { description: 'Audit entries' }, ...errorResponses },
 });
 
 export function buildOpenApiDocument() {

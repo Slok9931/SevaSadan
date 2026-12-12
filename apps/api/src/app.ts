@@ -12,6 +12,7 @@ import {
   createPublicBookingRouter,
 } from './modules/bookings/booking.routes';
 import type { Container } from './container';
+import { createAuditRouter } from './modules/audit/audit.routes';
 import {
   createAdminDonationRouter,
   createPublicDonationRouter,
@@ -90,9 +91,19 @@ export function createApp(container: Container): Express {
   app.use('/api/v1', createPublicDonationRouter(container.donations, authMiddleware));
   app.use('/api/v1', createPublicBookingRouter(container.bookings));
   app.use('/api/v1', createPilgrimBookingRouter(container.bookings, authMiddleware));
-  app.use('/api/v1/admin', createAdminPremisesRouter(container.premises, authMiddleware));
-  app.use('/api/v1/admin', createAdminBookingRouter(container.bookings, authMiddleware));
-  app.use('/api/v1/admin', createAdminDonationRouter(container.donations, authMiddleware));
+  app.use(
+    '/api/v1/admin',
+    createAdminPremisesRouter(container.premises, authMiddleware, container.audit),
+  );
+  app.use(
+    '/api/v1/admin',
+    createAdminBookingRouter(container.bookings, authMiddleware, container.audit),
+  );
+  app.use('/api/v1/admin', createAuditRouter(container.audit, authMiddleware));
+  app.use(
+    '/api/v1/admin',
+    createAdminDonationRouter(container.donations, authMiddleware, container.audit),
+  );
 
   app.use(notFoundHandler);
   Sentry.setupExpressErrorHandler(app);
