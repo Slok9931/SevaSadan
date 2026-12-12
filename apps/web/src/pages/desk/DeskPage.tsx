@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { todayInIndia, type Booking } from '@sevasadan/shared';
 import { RequirePermission } from '@/components/auth/RequirePermission';
+import { DeskSummaryStrip } from '@/components/desk/DeskSummaryStrip';
 import { DeskBookingCard } from '@/components/desk/DeskBookingCard';
 import { WalkInForm } from '@/components/desk/WalkInForm';
 import { Button } from '@/components/ui/button';
@@ -112,6 +113,8 @@ function DeskContent() {
           )}
         </Field>
       </div>
+
+      {ready ? <DeskSummaryStrip premisesId={premisesId} /> : null}
 
       <form
         className="flex flex-wrap items-end gap-3"

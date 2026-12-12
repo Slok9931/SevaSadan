@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
+import { AdminAuditPage } from '@/pages/admin/AdminAuditPage';
 import { AdminDonationsPage } from '@/pages/admin/AdminDonationsPage';
 import { DonatePage } from '@/pages/DonatePage';
 import { ReceiptPage } from '@/pages/ReceiptPage';
@@ -49,6 +50,7 @@ export function App() {
           <Route path="premises/new" element={<PremisesEditPage />} />
           <Route path="premises/:id" element={<PremisesEditPage />} />
           <Route path="donations" element={<AdminDonationsPage />} />
+          <Route path="audit" element={<AdminAuditPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>

@@ -9,6 +9,7 @@ export function AdminLayout() {
   const { t } = useTranslation();
   const name = useAuthStore((state) => state.user?.name);
   const canSeeDonations = useCan('donation:read_all');
+  const canSeeAudit = useCan('audit:view');
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     cn(
       'rounded-md px-3 py-2 font-semibold hover:bg-surface',
@@ -30,6 +31,11 @@ export function AdminLayout() {
             {canSeeDonations ? (
               <NavLink to="/admin/donations" className={linkClass}>
                 {t('adminDonations.title')}
+              </NavLink>
+            ) : null}
+            {canSeeAudit ? (
+              <NavLink to="/admin/audit" className={linkClass}>
+                {t('audit.title')}
               </NavLink>
             ) : null}
           </nav>
