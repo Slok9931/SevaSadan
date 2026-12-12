@@ -15,6 +15,13 @@ the free minutes of a private repository.
    `https://sevasadan-api.onrender.com`. It is a variable, not a secret: the address is public.
 3. Open the **Actions** tab, choose `keep-alive` and press **Run workflow** once to confirm it works.
 
+## Optional: run the maintenance tasks from here too
+
+The API already runs its maintenance (no-shows, two-year deletion, receipt numbering) by itself every
+six hours while it is awake. If you want this workflow to trigger it as well, set `MAINTENANCE_TOKEN`
+on the API (a random string of 24 or more characters) and save the same value as a repository
+**secret** named `MAINTENANCE_TOKEN` here. The tasks are safe to run more than once.
+
 ## Limits to know about
 
 - GitHub's scheduler is best-effort. Runs can be delayed.

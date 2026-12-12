@@ -5,6 +5,16 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# Safe defaults for every page. A Content-Security-Policy is worth adding after the site has been
+# tried in a browser, because Google sign-in and the Razorpay payment window load from their own hosts.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
 # Forward API calls through the web host so the browser sees a single origin.
 # Replace the address below with your Render service URL.
 [[redirects]]

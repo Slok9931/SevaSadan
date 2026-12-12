@@ -19,3 +19,14 @@ jobs:
           curl --fail --silent --show-error \
             --max-time 90 --retry 3 --retry-delay 15 \
             "$API_URL/health"
+      - name: Run maintenance every six hours (optional)
+        env:
+          API_URL: ${{ vars.API_URL }}
+          MAINTENANCE_TOKEN: ${{ secrets.MAINTENANCE_TOKEN }}
+        run: |
+          # Only when a token is saved, and only in the first five minutes of every sixth hour.
+          if [ -n "$MAINTENANCE_TOKEN" ] && [ "$(date -u +%M | sed 's/^0//')" -lt 5 ] && [ $(( $(date -u +%H | sed 's/^0//') % 6 )) -eq 0 ]; then
+            curl --fail --silent --show-error --max-time 90 -X POST \
+              -H "X-Maintenance-Token: $MAINTENANCE_TOKEN" \
+              "$API_URL/api/v1/internal/maintenance"
+          fi
