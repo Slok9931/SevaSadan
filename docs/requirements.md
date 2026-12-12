@@ -35,3 +35,17 @@ Decisions confirmed for this project.
   Confirming that a number really belongs to the person needs a government-approved verification
   service and is not included in the free build. When Aadhaar is collected, only the last four
   digits and a one-way hash are stored.
+
+## How each requirement is met
+
+| #   | Requirement                          | Where                                                                                           |
+| --- | ------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| 1-2 | One trust, any number of premises    | Premises are created in `/admin/premises`; nothing is fixed in code                             |
+| 3-5 | Instant, no approval, no lottery     | `POST /bookings` confirms at once when space exists; capacity is counted per night              |
+| 4   | No strict rules                      | Only light limits in `app.config.ts` (`booking`), all editable                                  |
+| 6   | Phone and Aadhaar for pre-booking    | Phone is collected and kept unverified; Aadhaar is optional, format-checked, last 4 digits kept |
+| 7   | Donations with Razorpay and receipts | `/donate`, gapless receipt numbers, printable receipt, admin list and spreadsheet               |
+| 8   | English and Hindi                    | Every page and form error; switcher in the header                                               |
+| 9   | WhatsApp number later                | `contact.whatsappBusinessNumber` in `app.config.ts`                                             |
+| 12  | Delete data after 2 years            | Maintenance job removes stays, nights and audit entries (donations kept unless you turn it on)  |
+| 13  | Staff emails by role, Google sign-in | `staffEmails` arrays in `app.config.ts`; Google sign-in at `/staff`                             |

@@ -2,24 +2,25 @@
 
 **बिहारी जी मित्र मंडल** · Bihari Ji Mitra Mandal
 
-A free-stay pre-booking and donation platform for a religious place. Pilgrims book a stay ahead
-with their phone number, receive a QR pass and arrive at the reception. There is no room rent and
+A free-stay pre-booking and donation platform for a religious place. Pilgrims book a stay ahead,
+receive a QR pass and arrive at the reception. There is no room rent and
 no GST. Donations are voluntary and come with a receipt.
 
 The site is available in English and Hindi, in maroon and white, and is built to run entirely on
 free hosting tiers.
 
-## Status
+## What it does
 
-| Area                                                         | State   |
-| ------------------------------------------------------------ | ------- |
-| Monorepo, tooling, CI/CD, keep-alive pinger                  | Done    |
-| API foundation: config, logging, errors, health, Swagger     | Done    |
-| Website shell: theme, English and Hindi, home page           | Done    |
-| Staff sign-in with Google, roles from the config file        | Next    |
-| Premises and rooms, managed from the website                 | Planned |
-| Pre-booking, phone verification, QR pass, reception check-in | Planned |
-| Donations with Razorpay and receipts                         | Planned |
+- **Pilgrims** sign in with a code sent to their email, pre-book a stay (confirmed instantly when there
+  is space), receive a QR pass, see and cancel their bookings, and can donate and receive a receipt.
+- **Reception** (`/desk`) finds a guest by scanned code, reference, phone or name, checks guests in and
+  out, registers walk-ins, and sees arrivals, guests in house, free rooms and how full the week is.
+- **Trust admins** (`/admin`) create premises and rooms (English and Hindi), see donations with totals
+  and a spreadsheet download, and read the activity log.
+- **Everyone** gets the site in English and Hindi, in maroon and white.
+
+Under the hood: no double allocation of space or rooms, gapless numbered receipts, automatic no-show
+release and two-year data deletion, and an audit log of staff actions.
 
 The step-by-step history is in [`docs/working-log`](docs/working-log).
 

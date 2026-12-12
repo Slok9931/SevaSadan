@@ -66,6 +66,26 @@ Set the Netlify environment variable `VITE_GOOGLE_CLIENT_ID` to the same Google 
 Create a free Brevo or Resend account, verify a sender address, and set `EMAIL_PROVIDER` and the
 matching API key. `console` only prints codes and is refused in production.
 
+## 3d. Donations with Razorpay
+
+1. Finish Razorpay's business verification for the trust. Use **test keys** first.
+2. Set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` on the API. The donate page opens when both exist.
+3. In the Razorpay dashboard add a **webhook** to `https://<your-api>/api/v1/webhooks/razorpay`
+   (the API address itself, **not** the website), for the events `payment.captured` and `order.paid`.
+   Choose a secret and set the same value as `RAZORPAY_WEBHOOK_SECRET`.
+4. Make a small test-mode donation and check that the receipt email and receipt page appear and that
+   the donation shows under **Admin, Donations**.
+5. Fill in the trust's details under `donation.organisation` in `app.config.ts` and confirm with your
+   accountant what a valid receipt must show. Switch to live keys only after this.
+
+## 3e. First run checklist
+
+1. Sign in at `/staff` with a listed Google account.
+2. Under **Admin, Premises** add each place with its English and Hindi name and address.
+3. Add its rooms, dormitories and halls. The booking capacity is the total number of people they sleep.
+4. Sign in as a pilgrim at `/login` (the code arrives by email), make a booking, and open the pass.
+5. At `/desk` find the booking, check it in, and check it out.
+
 ## 4. Keep-alive pinger
 
 Follow [`ops/keepalive/README.md`](../ops/keepalive/README.md). Add a second pinger such as
