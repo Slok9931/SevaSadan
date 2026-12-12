@@ -14,7 +14,7 @@ import { appConfigSchema } from './app-config.schema';
 const rawConfig = {
   staffEmails: {
     SUPER_ADMIN: [
-      // 'owner@example.com',
+      'sloktulsyan@gmail.com',
     ],
     TRUST_ADMIN: [
       // 'trustee@example.com',

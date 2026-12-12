@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "npm run build -w @sevasadan/shared",
     "dev": "tsx watch --env-file=.env src/server.ts",
+    "seed": "node --import tsx --env-file=.env src/scripts/seed-demo-data.ts",
     "build": "tsup",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
