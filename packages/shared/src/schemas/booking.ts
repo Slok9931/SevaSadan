@@ -115,3 +115,14 @@ export const passResponseSchema = z.object({
   }),
 });
 export type PassResponse = z.infer<typeof passResponseSchema>['data'];
+
+export const deskSummaryResponseSchema = z.object({
+  data: z.object({
+    capacity: z.number(),
+    arrivingToday: z.object({ bookings: z.number(), people: z.number() }),
+    inHouse: z.object({ bookings: z.number(), people: z.number() }),
+    /** Today and the six nights after, with how many people are booked each night. */
+    nights: z.array(z.object({ date: z.string(), booked: z.number(), remaining: z.number() })),
+  }),
+});
+export type DeskSummary = z.infer<typeof deskSummaryResponseSchema>['data'];

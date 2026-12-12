@@ -6,6 +6,7 @@ import {
   todayInIndia,
   type Availability,
   type Booking,
+  type DeskSummary,
   type BookingValues,
   type PassResponse,
   type Premises,
@@ -132,6 +133,10 @@ export function createBookingService(deps: BookingServiceDeps) {
     await deps.inventory.release(record.premisesId, nights, record.people);
   }
 
+  async function requirePremisesExists(id: string): Promise<void> {
+    if (!(await deps.premises.findById(id))) throw errors.notFound('Premises');
+  }
+
   async function requireBooking(id: string): Promise<BookingRecord> {
     const record = await deps.bookings.findById(id);
     if (!record) throw errors.notFound('Booking');
@@ -169,6 +174,39 @@ export function createBookingService(deps: BookingServiceDeps) {
         capacity,
         nights: perNight,
         maxPeople: Math.min(...perNight.map((n) => n.remaining)),
+      };
+    },
+
+    /** The numbers reception looks at first thing: who is arriving, who is here, and how full the week is. */
+    async summary(premisesId: string): Promise<DeskSummary> {
+      await requirePremisesExists(premisesId);
+      const current = today();
+      const count = (records: BookingRecord[]) => ({
+        bookings: records.length,
+        people: records.reduce((total, record) => total + record.people, 0),
+      });
+      const [arriving, inHouse, rooms] = await Promise.all([
+        deps.bookings.search({
+          premisesId,
+          statuses: ['CONFIRMED'],
+          arrivalDate: current,
+          limit: 500,
+        }),
+        deps.bookings.search({ premisesId, statuses: ['CHECKED_IN'], limit: 500 }),
+        deps.rooms.listByPremises(premisesId),
+      ]);
+      const capacity = capacityOf(rooms);
+      const nights = eachNight(current, addDays(current, 7));
+      const booked = await deps.inventory.booked(premisesId, nights);
+      return {
+        capacity,
+        arrivingToday: count(arriving),
+        inHouse: count(inHouse),
+        nights: nights.map((date) => ({
+          date,
+          booked: booked[date] ?? 0,
+          remaining: Math.max(0, capacity - (booked[date] ?? 0)),
+        })),
       };
     },
 

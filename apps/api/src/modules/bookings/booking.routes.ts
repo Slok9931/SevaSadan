@@ -11,6 +11,7 @@ import {
 } from '@sevasadan/shared';
 import { z } from 'zod';
 import type { AuthMiddleware } from '../../middleware/authenticate';
+import type { AuditService } from '../audit/audit.service';
 import type { BookingService } from './booking.service';
 
 const createLimiter = rateLimit({
@@ -109,7 +110,11 @@ export function createPilgrimBookingRouter(service: BookingService, auth: AuthMi
 }
 
 /** Reception and trust staff. Mounted under /admin. */
-export function createAdminBookingRouter(service: BookingService, auth: AuthMiddleware): Router {
+export function createAdminBookingRouter(
+  service: BookingService,
+  auth: AuthMiddleware,
+  audit: AuditService,
+): Router {
   const { authenticate, requirePermission } = auth;
   const router = Router();
   router.use(authenticate);
@@ -121,30 +126,70 @@ export function createAdminBookingRouter(service: BookingService, auth: AuthMidd
     });
   });
 
+  router.get('/summary', requirePermission('booking:read_all'), async (req, res) => {
+    const { premisesId } = z.object({ premisesId: objectIdSchema }).parse(req.query);
+    res.json({ data: await service.summary(premisesId) });
+  });
+
   router.get('/bookings/lookup', requirePermission('booking:read_all'), async (req, res) => {
     const { code } = passQuerySchema.parse(req.query);
     res.json({ data: await service.lookup(code) });
   });
 
   router.post('/bookings/walk-in', requirePermission('walkin:create'), async (req, res) => {
-    res.status(201).json({ data: await service.walkIn(walkInInputSchema.parse(req.body)) });
+    const booking = await service.walkIn(walkInInputSchema.parse(req.body));
+    await audit.record(req.auth!, {
+      action: 'booking.walk-in',
+      entityType: 'booking',
+      entityId: booking.id,
+      summary: `Walk-in ${booking.reference}: ${booking.people} people in room ${booking.roomNumbers.join(', ')}`,
+    });
+    res.status(201).json({ data: booking });
   });
 
   router.post('/bookings/:id/check-in', requirePermission('stay:check_in'), async (req, res) => {
     const { roomIds } = checkInInputSchema.parse(req.body);
-    res.json({ data: await service.checkIn(objectIdSchema.parse(req.params.id), roomIds) });
+    const booking = await service.checkIn(objectIdSchema.parse(req.params.id), roomIds);
+    await audit.record(req.auth!, {
+      action: 'booking.check-in',
+      entityType: 'booking',
+      entityId: booking.id,
+      summary: `Checked in ${booking.reference} to room ${booking.roomNumbers.join(', ')}`,
+    });
+    res.json({ data: booking });
   });
 
   router.post('/bookings/:id/check-out', requirePermission('stay:check_out'), async (req, res) => {
-    res.json({ data: await service.checkOut(objectIdSchema.parse(req.params.id)) });
+    const booking = await service.checkOut(objectIdSchema.parse(req.params.id));
+    await audit.record(req.auth!, {
+      action: 'booking.check-out',
+      entityType: 'booking',
+      entityId: booking.id,
+      summary: `Checked out ${booking.reference}`,
+    });
+    res.json({ data: booking });
   });
 
   router.post('/bookings/:id/cancel', requirePermission('booking:manage'), async (req, res) => {
-    res.json({ data: await service.cancel(objectIdSchema.parse(req.params.id)) });
+    const booking = await service.cancel(objectIdSchema.parse(req.params.id));
+    await audit.record(req.auth!, {
+      action: 'booking.cancel',
+      entityType: 'booking',
+      entityId: booking.id,
+      summary: `Cancelled ${booking.reference}`,
+    });
+    res.json({ data: booking });
   });
 
   router.post('/bookings/:id/no-show', requirePermission('booking:manage'), async (req, res) => {
-    res.json({ data: await service.markNoShow(objectIdSchema.parse(req.params.id)) });
+    const booking = await service.markNoShow(objectIdSchema.parse(req.params.id));
+    await audit.record(req.auth!, {
+      action: 'booking.no-show',
+      entityType: 'booking',
+      entityId: booking.id,
+      summary: `Marked as not arrived ${booking.reference}`,
+    });
+    res.json({ data: booking });
   });
 
   return router;
