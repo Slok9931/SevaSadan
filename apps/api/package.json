@@ -14,7 +14,7 @@
     "openapi": "tsx src/scripts/generate-openapi.ts"
   },
   "dependencies": {
-    "@asteasolutions/zod-to-openapi": "^9.1.0",
+    "@asteasolutions/zod-to-openapi": "^9.3.0",
     "@sentry/node": "^11.25.0",
     "@sevasadan/shared": "^0.1.0",
     "cookie-parser": "^1.4.7",
